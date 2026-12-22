@@ -13,13 +13,13 @@ variable "owner" {
 variable "github_repository" {
   description = "Repository allowed to federate into AWS."
   type        = string
-  default     = "yassirHam/sentinel-orion"
+  default     = "yassirHam/sentinel"
 }
 
 variable "release_branch" {
   description = "Branch that publishes images."
   type        = string
-  default     = "master"
+  default     = "main"
 }
 
 variable "apply_environments" {

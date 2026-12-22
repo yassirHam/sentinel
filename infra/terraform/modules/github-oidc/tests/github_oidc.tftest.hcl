@@ -11,7 +11,7 @@ mock_provider "aws" {
 }
 
 variables {
-  github_repository   = "yassirHam/sentinel-orion"
+  github_repository   = "yassirHam/sentinel"
   ecr_repository_arns = ["arn:aws:ecr:eu-west-3:123456789012:repository/sentinel/sample-service"]
   state_bucket_arn    = "arn:aws:s3:::sentinel-tfstate"
   state_kms_key_arn   = "arn:aws:kms:eu-west-3:123456789012:key/abc"
@@ -23,13 +23,13 @@ run "trust_policies_pin_repository_and_context" {
   assert {
     condition = one([
       for c in data.aws_iam_policy_document.trust["publisher"].statement[0].condition : c.values if c.variable == "token.actions.githubusercontent.com:sub"
-    ]) == tolist(["repo:yassirHam/sentinel-orion:ref:refs/heads/master"])
+    ]) == tolist(["repo:yassirHam/sentinel:ref:refs/heads/main"])
     error_message = "publisher may only be assumed from the release branch"
   }
   assert {
     condition = one([
       for c in data.aws_iam_policy_document.trust["apply"].statement[0].condition : c.values if c.variable == "token.actions.githubusercontent.com:sub"
-    ]) == tolist(["repo:yassirHam/sentinel-orion:environment:dev", "repo:yassirHam/sentinel-orion:environment:prod"])
+    ]) == tolist(["repo:yassirHam/sentinel:environment:dev", "repo:yassirHam/sentinel:environment:prod"])
     error_message = "apply may only be assumed from protected environments"
   }
   assert {

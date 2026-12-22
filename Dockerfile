@@ -24,7 +24,7 @@ ARG VERSION=0.2.0
 ARG REVISION=unknown
 LABEL org.opencontainers.image.title="sentinel-sample-service" \
       org.opencontainers.image.description="Sentinel health/metrics reference service" \
-      org.opencontainers.image.source="https://github.com/yassirHam/sentinel-orion" \
+      org.opencontainers.image.source="https://github.com/yassirHam/sentinel" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.revision="${REVISION}"
 

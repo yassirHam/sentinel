@@ -60,7 +60,7 @@ Months 1-2 — target platform (AWS, Terraform; see infrastructure.md)
 ====================================================================
 
   GitHub ──PR──▶ Actions (OIDC, no keys) ──▶ test · policy · Trivy · SBOM
-                     │ master
+                     │ main
                      ▼
                  ECR (immutable tag, KMS) ◀── cosign sign + SBOM attestation (keyless)
                      │ digest

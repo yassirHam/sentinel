@@ -11,9 +11,9 @@ metadata:
 spec:
   project: sentinel
   source:
-    repoURL: https://github.com/yassirHam/sentinel-orion.git
-    targetRevision: master
-    path: sentinel/deploy/helm/sentinel-service
+    repoURL: https://github.com/yassirHam/sentinel.git
+    targetRevision: main
+    path: deploy/helm/sentinel-service
     helm:
       releaseName: sentinel
       valueFiles: [values-prod.yaml]

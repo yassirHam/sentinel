@@ -11,9 +11,9 @@ metadata:
 spec:
   project: sentinel
   source:
-    repoURL: https://github.com/yassirHam/sentinel-orion.git
-    targetRevision: master
-    path: sentinel/deploy/policies/kyverno
+    repoURL: https://github.com/yassirHam/sentinel.git
+    targetRevision: main
+    path: deploy/policies/kyverno
   destination:
     server: https://kubernetes.default.svc
     namespace: kyverno

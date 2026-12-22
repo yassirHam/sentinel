@@ -54,10 +54,10 @@ spec:
         keyless:
           identities:
             - issuer: https://token.actions.githubusercontent.com
-              subject: https://github.com/yassirHam/sentinel-orion/.github/workflows/sentinel-ci.yml@refs/heads/master
+              subject: https://github.com/yassirHam/sentinel/.github/workflows/sentinel-ci.yml@refs/heads/main
         ctlog:
           url: https://rekor.sigstore.dev
   validations:
     - expression: >-
         images.containers.map(image, verifyImageSignatures(image, [attestors.sentinelCi])).all(e, e > 0)
-      message: image is not signed by the Sentinel CI workflow on master
+      message: image is not signed by the Sentinel CI workflow on main

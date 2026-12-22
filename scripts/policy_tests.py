@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 SENTINEL = Path(__file__).resolve().parents[1]
-REPO = SENTINEL.parent
+REPO = SENTINEL
 CHART = SENTINEL / "deploy/helm/sentinel-service"
 TESTS = SENTINEL / "deploy/policies/tests"
 os.environ["PATH"] = f"{REPO / '.tools' / 'bin'}{os.pathsep}{os.environ.get('PATH', '')}"

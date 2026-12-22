@@ -7,6 +7,7 @@ Cloud-native platform that runs and supervises AI workloads (ORION) on AWS.
 | Sprint 1 | local service + Prometheus + Grafana, fault experiment | [docs/sprint1_report.md](docs/sprint1_report.md) |
 | Month 1 (Yassir, Cloud/K8s) | Terraform AWS foundations (VPC, EKS, ECR, S3, RDS, GitHub OIDC), Helm chart, local Kubernetes 1.36 | [docs/infrastructure.md](docs/infrastructure.md), [docs/kubernetes.md](docs/kubernetes.md) |
 | Month 2 (Yassir, CI/CD + DevSecOps) | GitHub Actions, GitOps with Argo CD, image hardening, SBOM, Cosign keyless, Kyverno, policy-as-code on Terraform plans | [docs/cicd-gitops.md](docs/cicd-gitops.md), [docs/security.md](docs/security.md) |
+| Months 3–4 | Standalone CI/CD, MLflow rotation, supervised ORION evaluation on Sentinel | [Run the job](integration/README.md) |
 
 ## Layout
 
@@ -33,12 +34,12 @@ CI lives at the repository root: `.github/workflows/sentinel-ci.yml`,
 ## Quick start
 
 ```bash
-# 0. tools (terraform, helm, kind, trivy, cosign, kyverno, ...) into ../.tools/bin
+# 0. tools (terraform, helm, kind, trivy, cosign, kyverno, ...) into .tools/bin
 python tools/tools.py install
 
 # 1. service tests (hash-locked deps)
 python -m venv .venv && .venv/bin/pip install --require-hashes -r requirements.txt -r requirements-dev.txt
-pytest -q && ruff check .
+source .venv/bin/activate && python -m pytest -q && ruff check .
 
 # 2. local stack (Sprint 1 path still works)
 docker compose up -d --build && python scripts/smoke_test.py && python scripts/fault_test.py
@@ -52,7 +53,7 @@ python scripts/gitops_local.py
 # 4. infrastructure checks (no AWS account needed)
 cd infra/terraform && terraform fmt -recursive -check
 for d in modules/* stacks/*; do terraform -chdir=$d init -backend=false && terraform -chdir=$d test; done
-python scripts/policy_tests.py --signatures
+cd ../.. && python scripts/policy_tests.py --signatures
 ```
 
 ## Endpoints

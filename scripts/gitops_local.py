@@ -29,10 +29,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SENTINEL = HERE.parent
-REPO = SENTINEL.parent
+REPO = SENTINEL
 os.environ["PATH"] = f"{REPO / '.tools' / 'bin'}{os.pathsep}{os.environ.get('PATH', '')}"
 CTX = "kind-sentinel"
-GITHUB_URL = "https://github.com/yassirHam/sentinel-orion.git"
+GITHUB_URL = "https://github.com/yassirHam/sentinel.git"
 GITEA_URL = "http://git.gitops.svc.cluster.local:3000/sentinel/sentinel-orion.git"
 GIT_USER = "sentinel"
 
@@ -77,7 +77,7 @@ def snapshot(dest: Path) -> None:
             target = dest / rel
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, target)
-    for manifest in (dest / "sentinel/deploy/argocd").rglob("*.yaml"):
+    for manifest in (dest / "deploy/argocd").rglob("*.yaml"):
         manifest.write_text(manifest.read_text(encoding="utf-8").replace(GITHUB_URL, GITEA_URL), encoding="utf-8")
 
 
@@ -122,10 +122,10 @@ def main() -> int:
         time.sleep(3)
         remote = f"http://{GIT_USER}:{password}@127.0.0.1:{port}/{GIT_USER}/sentinel-orion.git"
         snapshot(work)
-        git(work, "init", "-q", "-b", "master")
+        git(work, "init", "-q", "-b", "main")
         git(work, "add", "-A")
         git(work, "commit", "-q", "-m", "snapshot of working tree for local GitOps test")
-        git(work, "push", "-q", "--force", remote, "master")
+        git(work, "push", "-q", "--force", remote, "main")
         print(f"pushed working-tree snapshot to in-cluster Gitea ({GITEA_URL})")
 
         # The chart's dev values reference the locally built image tag.
@@ -164,11 +164,11 @@ def main() -> int:
                                  timeout=240)
 
         # --- change through Git: values-dev.yaml logLevel DEBUG -> INFO -----
-        values = work / "sentinel/deploy/helm/sentinel-service/values-dev.yaml"
+        values = work / "deploy/helm/sentinel-service/values-dev.yaml"
         values.write_text(values.read_text(encoding="utf-8").replace("logLevel: DEBUG", "logLevel: INFO"),
                           encoding="utf-8")
         git(work, "commit", "-q", "-am", "dev: lower log verbosity")
-        git(work, "push", "-q", remote, "master")
+        git(work, "push", "-q", remote, "main")
         kubectl("annotate", "applications.argoproj.io", "sentinel-dev", "-n", "argocd",
                 "argocd.argoproj.io/refresh=normal", "--overwrite", quiet=True)
         failures += not wait_for(lambda: log_level() == "INFO", "Git commit rolled out by Argo CD (LOG_LEVEL=INFO)",

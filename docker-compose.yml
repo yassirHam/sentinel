@@ -51,3 +51,24 @@ services:
     depends_on:
       - prometheus
     restart: unless-stopped
+
+  # Batch training is opt-in so ordinary service startup stays lightweight.
+  orion:
+    profiles: [evaluation]
+    build:
+      context: ./integration
+      additional_contexts:
+        orion: ../orion
+    environment:
+      ORION_REVISION: ${ORION_REVISION:-unknown}
+    volumes:
+      - tracking:/tracking
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  tracking:

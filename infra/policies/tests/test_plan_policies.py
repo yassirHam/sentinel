@@ -1,8 +1,8 @@
 """Each Terraform-plan guardrail must fail on exactly the violation it targets.
 
 Builds single-violation variants of plan-good.json and evaluates them with
-the Kyverno CLI (needs `kyverno` on PATH: python sentinel/tools/tools.py install).
-Run: pytest -q sentinel/infra/policies/tests
+the Kyverno CLI (needs `kyverno` on PATH: python tools/tools.py install).
+Run: pytest -q infra/policies/tests
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ import pytest
 
 HERE = Path(__file__).resolve().parent
 POLICY = HERE.parent / "terraform-plan.yaml"
-REPO = HERE.parents[3]
+REPO = HERE.parents[2]
 os.environ["PATH"] = f"{REPO / '.tools' / 'bin'}{os.pathsep}{os.environ.get('PATH', '')}"
 GOOD = json.loads((HERE / "plan-good.json").read_text(encoding="utf-8"))
 

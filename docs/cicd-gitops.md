@@ -1,49 +1,26 @@
 # Sentinel — CI/CD and GitOps (Month 2)
 
-## Flow
+## Standalone repository workflows
 
-```
-PR ──▶ sentinel-ci: test ─┬─ policy (actionlint, helm lint, kubeconform 1.36,
-                          │          Kyverno tests, Cosign keyless suite, plan guardrails)
-                          ├─ scan   (hadolint, Trivy fs: deps + secrets + misconfig -> SARIF)
-                          └─▶ build (buildx) -> Trivy image gate -> Syft SBOM (SPDX)
-merge to master:
-   build ──▶ OIDC -> ECR push (immutable tag = SHA) -> digest
-         ──▶ cosign sign (keyless, Fulcio + Rekor) + cosign attest SBOM
-         ──▶ GitHub SLSA build provenance
-   promote-dev ──▶ commit digest to values-dev.yaml  ─────────────┐
-                                                                  ▼
-Argo CD (in cluster, pulls Git) ── sync dev automatically ── Kyverno admits only
-                                                             signed + attested digests
-prod: PR copying a dev-proven digest into values-prod.yaml -> manual sync in the window
-```
+Pushes to main and pull requests run the Sentinel service and policy
+checks, Docker build and scan, and the [ORION evaluation](../integration/README.md).
+The ORION repository runs its own CPU tests. Dependabot checks weekly.
+Actions are pinned by SHA. The tool installer checks vendor SHA-256 hashes.
 
-The cluster pulls; CI never holds a kubeconfig. CI holds no AWS key either
-(OIDC roles from `modules/github-oidc`).
-
-## Workflows (`.github/workflows`)
-
-| file | trigger | jobs |
-|---|---|---|
-| `sentinel-ci.yml` | PR / push on `sentinel/**` | test, policy, scan, build (+push/sign/attest on master), promote-dev |
-| `sentinel-terraform.yml` | PR / push on `sentinel/infra/**` | static (fmt, validate, `terraform test`, tflint, Trivy IaC -> SARIF), plan per env + Kyverno plan guardrails, apply dev -> prod |
-| `terraform-apply.yml` | reusable | plan -> guardrails -> apply *that* plan, inside the GitHub environment |
-| `orion-ci.yml` | PR / push on `orion/**` | ruff + pytest (CPU torch) |
-| `dependabot.yml` | weekly | action SHAs, pip, base-image digest, Terraform providers |
-
-Hardening of the pipelines themselves:
-
-* `permissions: {}` at workflow level; each job opts into the minimum
-  (`id-token: write` only where OIDC is used, `contents: write` only in
-  promote-dev, `security-events: write` only for SARIF upload).
-* Every action pinned to a commit SHA (comment = version). Scanners/signers
-  are not actions: `tools/tools.py` installs vendor binaries verified against
-  SHA-256 digests committed in `tools/tools.lock.json`. This is the direct
-  lesson of the March 2026 `trivy-action` tag hijack (GHSA-69fq-xp46-6x23).
-* `persist-credentials: false` on checkout except in the one job that pushes.
-* Plan/apply jobs are skipped until the repository variables exist, so the
-  pipeline is green before an AWS account is wired.
-* `actionlint` runs on every workflow change (0 findings locally).
+* **Sentinel** checks Ruff, pytest, actionlint, Helm, kubeconform and Kyverno.
+  The image job runs Hadolint, reports filesystem findings, rejects fixable
+  HIGH/CRITICAL image findings and generates an SPDX SBOM.
+* **Release** requires manual dispatch of Sentinel on main after AWS
+  bootstrap. After checks, the publisher scans the release build, uses OIDC
+  to push the immutable SHA tag to ECR, signs the digest, attests the SBOM
+  with Cosign and records GitHub provenance. The final commit changes dev
+  values only. Production requires a reviewed digest promotion and manual sync.
+* **Infrastructure** runs Terraform formatting, validation, mocked tests,
+  TFLint and Trivy. Manual dispatch on main selects dev or prod and defaults
+  to plan only. The reusable workflow evaluates plan JSON with Kyverno.
+  With apply selected, the environment-gated role applies that exact plan.
+  Configure required reviewers and limit environment branches to main first.
+  No AWS jobs run from pull requests.
 
 ## Promotion helper
 

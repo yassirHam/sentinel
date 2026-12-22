@@ -19,9 +19,9 @@ Two sub-commands:
 
 Usage::
 
-    python sentinel/tools/tools.py install            # dev laptop / CI
-    python sentinel/tools/tools.py install --only terraform helm
-    python sentinel/tools/tools.py lock               # maintainers only
+    python tools/tools.py install            # dev laptop / CI
+    python tools/tools.py install --only terraform helm
+    python tools/tools.py lock               # maintainers only
 
 Then put ``<repo>/.tools/bin`` on PATH (the script prints the exact command).
 """
@@ -41,7 +41,7 @@ import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-REPO_ROOT = HERE.parents[1]
+REPO_ROOT = HERE.parent
 LOCK_FILE = HERE / "tools.lock.json"
 BIN_DIR = REPO_ROOT / ".tools" / "bin"
 

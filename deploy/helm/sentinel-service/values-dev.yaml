@@ -1,5 +1,5 @@
 # dev overlay — managed by GitOps: CI rewrites image.tag / image.digest on
-# every merge to master (see .github/workflows/sentinel-ci.yml, "promote").
+# manual release from main (see .github/workflows/sentinel-ci.yml, "promote").
 image:
   repository: sentinel-sample-service
   tag: "0.2.0"

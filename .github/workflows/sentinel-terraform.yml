@@ -1,0 +1,47 @@
+name: Infrastructure
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      target:
+        type: choice
+        options: [dev, prod]
+        required: true
+      apply:
+        type: boolean
+        default: false
+permissions: {}
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          python tools/tools.py install --only terraform tflint trivy
+          export PATH="$PWD/.tools/bin:$PATH"
+          cd infra/terraform
+          terraform fmt -recursive -check
+          tflint --init
+          for dir in modules/* stacks/*; do
+            terraform -chdir="$dir" init -backend=false
+            terraform -chdir="$dir" validate
+            terraform -chdir="$dir" test
+            tflint --chdir="$dir" --config="$PWD/.tflint.hcl"
+          done
+          trivy config --severity HIGH,CRITICAL .
+  platform:
+    needs: validate
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && vars.TF_STATE_BUCKET != ''
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/terraform-apply.yml
+    with:
+      target: ${{ inputs.target }}
+      apply: ${{ inputs.apply }}

@@ -17,3 +17,12 @@ Thumbs.db
 # Docker / data volumes
 prometheus_data/
 grafana_data/
+
+.tools/
+.terraform/
+*.tfstate*
+*.tfplan
+mlruns/
+deploy/policies/tests/chart/rendered-*.yaml
+*.tfvars.local
+infra/terraform/stacks/bootstrap/backend.tf

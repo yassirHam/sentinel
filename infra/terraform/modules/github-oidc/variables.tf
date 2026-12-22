@@ -17,7 +17,7 @@ variable "github_repository" {
 variable "release_branch" {
   description = "Branch whose workflows may publish images."
   type        = string
-  default     = "master"
+  default     = "main"
 }
 
 variable "apply_environments" {

@@ -30,7 +30,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SENTINEL = HERE.parent
-REPO = SENTINEL.parent
+REPO = SENTINEL
 TOOLS_BIN = REPO / ".tools" / "bin"
 CLUSTER = "sentinel"
 NAMESPACE = "sentinel-dev"
@@ -61,7 +61,7 @@ def kubectl(*args: str, capture: bool = True, check: bool = True, input_text: st
 def git_sha() -> str:
     res = run(["git", "-C", str(REPO), "rev-parse", "--short=12", "HEAD"], capture=True, check=False)
     sha = res.stdout.strip() or "local"
-    dirty = run(["git", "-C", str(REPO), "status", "--porcelain", "--", "sentinel/app"],
+    dirty = run(["git", "-C", str(REPO), "status", "--porcelain", "--", "app"],
                 capture=True, check=False).stdout.strip()
     return f"{sha}-dirty" if dirty else sha
 

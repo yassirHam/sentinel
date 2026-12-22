@@ -10,9 +10,9 @@ metadata:
 spec:
   project: sentinel-bootstrap
   source:
-    repoURL: https://github.com/yassirHam/sentinel-orion.git
-    targetRevision: master
-    path: sentinel/deploy/argocd/apps
+    repoURL: https://github.com/yassirHam/sentinel.git
+    targetRevision: main
+    path: deploy/argocd/apps
   destination:
     server: https://kubernetes.default.svc
     namespace: argocd

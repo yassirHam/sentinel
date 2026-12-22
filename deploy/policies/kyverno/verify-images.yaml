@@ -4,7 +4,7 @@
 # SPDX SBOM attestation produced by the same workflow.
 #
 # Nothing to rotate or leak: there is no signing key. The trust anchor is the
-# workflow identity, which only a merge to master can exercise.
+# workflow identity, which only a merge to main can exercise.
 apiVersion: policies.kyverno.io/v1
 kind: ImageValidatingPolicy
 metadata:
@@ -41,7 +41,7 @@ spec:
         keyless:
           identities:
             - issuer: https://token.actions.githubusercontent.com
-              subject: https://github.com/yassirHam/sentinel-orion/.github/workflows/sentinel-ci.yml@refs/heads/master
+              subject: https://github.com/yassirHam/sentinel/.github/workflows/sentinel-ci.yml@refs/heads/main
         ctlog:
           url: https://rekor.sigstore.dev
   attestations:
@@ -51,7 +51,7 @@ spec:
   validations:
     - expression: >-
         images.containers.map(image, verifyImageSignatures(image, [attestors.sentinelCi])).all(e, e > 0)
-      message: image is not signed by the Sentinel CI workflow on master
+      message: image is not signed by the Sentinel CI workflow on main
     - expression: >-
         images.containers.map(image, verifyAttestationSignatures(image, attestations.sbom, [attestors.sentinelCi])).all(e, e > 0)
       message: image has no SBOM attestation signed by the Sentinel CI workflow

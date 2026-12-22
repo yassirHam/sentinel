@@ -11,7 +11,7 @@ metadata:
 spec:
   description: App-of-apps bootstrap (Applications only)
   sourceRepos:
-    - https://github.com/yassirHam/sentinel-orion.git
+    - https://github.com/yassirHam/sentinel.git
     - http://git.gitops.svc.cluster.local:3000/sentinel/sentinel-orion.git
   destinations:
     - server: https://kubernetes.default.svc

@@ -43,7 +43,7 @@ all policies use `policies.kyverno.io/v1` `ValidatingPolicy` /
 | `sentinel-require-resources` | cpu + memory requests and a memory limit |
 | `sentinel-require-probes` | liveness + readiness on Deployments/StatefulSets |
 | `sentinel-image-references` | no `:latest`/untagged; registry allow-list (Sentinel ECR, local `sentinel-*` on kind); **digest mandatory** in namespaces labelled `sentinel.io/env=prod` |
-| `sentinel-verify-signed-images` | ECR images must carry a Cosign **keyless** signature whose Fulcio identity is `…/sentinel-orion/.github/workflows/sentinel-ci.yml@refs/heads/master` (issuer GitHub OIDC, Rekor-logged) **and** a signed SPDX SBOM attestation; tags mutated to digests |
+| `sentinel-verify-signed-images` | ECR images must carry a Cosign **keyless** signature whose Fulcio identity is `…/sentinel/.github/workflows/sentinel-ci.yml@refs/heads/main` (issuer GitHub OIDC, Rekor-logged) **and** a signed SPDX SBOM attestation; tags mutated to digests |
 
 Exceptions use the CEL `PolicyException` (only allowed in the `kyverno`
 namespace), e.g. `deploy/kind/gitea.yaml` exempts only the Gitea fixture from

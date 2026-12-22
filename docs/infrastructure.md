@@ -3,7 +3,7 @@
 Owner: Yassir Hamri (pilot). Reviewer: another axis (Jalal or Amine), per the
 "every PR reviewed by another speciality" rule.
 
-Everything AWS is Terraform (`sentinel/infra/terraform`). Nothing in this
+Everything AWS is Terraform (`infra/terraform`). Nothing in this
 document has been applied to a real AWS account yet: no account/credentials
 were available. What *is* verified is listed under "Verification" with the
 exact commands; the first real `apply` is the next step (see "Bootstrap").
@@ -73,7 +73,7 @@ dev uses one NAT gateway; prod one per AZ plus interface endpoints
   for non-current versions and stale multipart uploads.
 * PostgreSQL 17 (`rds-postgres`): isolated subnets, ingress only from the EKS
   cluster security group, `rds.force_ssl=1`, storage + secret + Performance
-  Insights encrypted with the CMK, **master password managed by RDS in Secrets
+  Insights encrypted with the CMK, **main password managed by RDS in Secrets
   Manager** (never in Terraform state), backups 7 days dev / 14 days prod
   (point-in-time recovery), deletion protection on by default.
 
@@ -81,8 +81,8 @@ dev uses one NAT gateway; prod one per AZ plus interface endpoints
 
 | role | assumable from (OIDC `sub`) | rights |
 |---|---|---|
-| `sentinel-image-publisher` | `repo:yassirHam/sentinel-orion:ref:refs/heads/master` | push to the listed ECR repos only |
-| `sentinel-terraform-plan` | pull requests + master | ReadOnlyAccess + state read + `*.tflock` write |
+| `sentinel-image-publisher` | `repo:yassirHam/sentinel:ref:refs/heads/main` | push to the listed ECR repos only |
+| `sentinel-terraform-plan` | pull requests + main | ReadOnlyAccess + state read + `*.tflock` write |
 | `sentinel-terraform-apply` | `environment:dev`, `environment:prod` (protected environments) | PowerUserAccess + IAM limited to `/sentinel/` path, explicit deny on `/sentinel-ci/` |
 
 All sessions last 1 h; every trust policy checks `aud = sts.amazonaws.com`.
@@ -91,7 +91,7 @@ No AWS access key exists anywhere.
 ## Bootstrap (first apply, done once by an administrator)
 
 ```bash
-cd sentinel/infra/terraform/stacks/bootstrap
+cd infra/terraform/stacks/bootstrap
 terraform init && terraform apply                     # local state, creates the state bucket
 cp backend.tf.example backend.tf
 terraform init -migrate-state \
@@ -102,7 +102,7 @@ terraform output github_actions_variables            # -> GitHub repository vari
 
 Then create the GitHub environments `dev` and `prod` (required reviewers on
 `prod`), set the printed values as repository *variables*, and the
-`sentinel-terraform` workflow starts planning and applying `stacks/platform`.
+`sentinel-terraform` workflow can be dispatched manually to plan or apply `stacks/platform`.
 
 ## Cost estimate (dev, eu-west-3, on-demand list prices, approximate)
 
@@ -129,7 +129,7 @@ Jalal's axis (Month 3). Cheapest lever: destroy dev outside lab hours
 | unit tests (mocked AWS provider) | `terraform test` per module + platform | **26/26 pass** (network 8, eks 6, ecr 1, s3 3, rds 2, github-oidc 3, platform 3) |
 | lint | `tflint --recursive` (AWS ruleset 0.50.0) | 0 issues |
 | misconfiguration scan | `trivy config --severity MEDIUM,HIGH,CRITICAL` | 0 findings |
-| plan guardrails | `pytest sentinel/infra/policies/tests` | **9/9 pass** (good plan passes; each of 8 violations is caught) |
+| plan guardrails | `pytest infra/policies/tests` | **9/9 pass** (good plan passes; each of 8 violations is caught) |
 
 Bugs the tests caught before any apply: the RDS ingress `for_each` over
 security-group IDs that are only known after apply (would have failed the
