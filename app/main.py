@@ -24,9 +24,11 @@ import os
 import random
 import time
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from prometheus_client import (
     CONTENT_TYPE_LATEST,
     Counter,
@@ -163,6 +165,8 @@ async def telemetry_middleware(request: Request, call_next):
 
 
 def _route_label(request: Request) -> str:
+    if request.scope.get("endpoint") is console_files:
+        return "/console/*"
     route = request.scope.get("route")
     template = getattr(route, "path", None)
     return template if template else "<unmatched>"
@@ -274,3 +278,6 @@ if __name__ == "__main__":  # pragma: no cover - manual local run
         port=int(os.getenv("PORT", "8000")),
         reload=False,
     )
+
+console_files = StaticFiles(directory=Path(__file__).with_name("console"), html=True)
+app.mount("/console", console_files, name="console")

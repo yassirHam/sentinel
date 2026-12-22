@@ -132,3 +132,10 @@ def test_slow_request_does_not_block_event_loop():
 def test_work_latency_is_capped():
     with TestClient(app) as client:
         assert client.get("/work?ms=-5").json()["slept_ms"] == 0
+
+
+def test_console_assets_have_a_single_metric_label():
+    with TestClient(app) as client:
+        assert 'id="workspace"' in client.get("/console/").text
+        assert client.get("/console/scene.js").status_code == 200
+        assert _sum(client.get("/metrics").text, "sentinel_requests_total", path="/console/*") >= 2

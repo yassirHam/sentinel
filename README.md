@@ -1,5 +1,20 @@
 # Sentinel
 
+## Sentinel operations workspace
+
+After installing the service dependencies, start `python -m uvicorn app.main:app`
+or use Docker Compose. Open [the console](http://127.0.0.1:8000/console/).
+The shield shows readiness in mint, unready in orange and unknown in gray.
+Every five seconds the visible tab checks health, readiness and Prometheus
+counters. Browser probe times include network overhead. Request counts
+include the probes themselves. Routing recommendations do not change traffic.
+Keep the console and metrics behind the same access controls.
+
+Drag the glass sculpture or focus it and use the arrow keys. Scroll through
+the three chapters or choose Open workspace. Sound is opt-in. The local
+Three.js r180 modules and fonts include their licenses. No frontend build
+step or external asset server is required.
+
 Cloud-native platform that runs and supervises AI workloads (ORION) on AWS.
 
 | sprint / month | scope | docs |
