@@ -26,3 +26,4 @@ mlruns/
 deploy/policies/tests/chart/rendered-*.yaml
 *.tfvars.local
 infra/terraform/stacks/bootstrap/backend.tf
+infra/terraform/modules/*/.terraform.lock.hcl

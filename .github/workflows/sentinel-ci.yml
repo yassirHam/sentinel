@@ -47,7 +47,8 @@ jobs:
           persist-credentials: false
       - working-directory: sentinel
         run: |
-          export ORION_REVISION=$(git -C ../orion rev-parse HEAD)
+          ORION_REVISION=$(git -C ../orion rev-parse HEAD)
+          export ORION_REVISION
           docker compose run --build --rm orion
   build:
     runs-on: ubuntu-24.04
