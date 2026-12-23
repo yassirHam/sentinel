@@ -185,6 +185,7 @@ def main():
         backup_result = json.loads(command([*COMPOSE, "exec", "-T", "service", "python", "-m", "app.backup",
                                            "backup", "/var/lib/sentinel/incidents.sqlite3", container_backup]))
         local_backup = ROOT / ".tools" / (backup_name + ".sqlite3")
+        local_backup.parent.mkdir(parents=True, exist_ok=True)
         restored = ROOT / ".tools" / (backup_name + "-restored.sqlite3")
         # Docker's archive API may omit tmpfs mounts; read the backup inside
         # the running container instead of relying on docker cp for /tmp.
