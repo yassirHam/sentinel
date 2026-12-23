@@ -1,0 +1,10 @@
+{
+  "provenance": "archived_measurement",
+  "source_doc": "docs/kubernetes.md",
+  "verified_on": "2026-10-30",
+  "environment": "kind 1.36",
+  "command": "python scripts/k8s_verify.py",
+  "passed": 16,
+  "failed": 0,
+  "status": "PASS"
+}

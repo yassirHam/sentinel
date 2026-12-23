@@ -3,10 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" href="data:," />
+    <link rel="icon" href="shield.svg" />
     <title>Sentinel · Telemetry</title>
     <link rel="stylesheet" href="style.css" />
     <script type="module" src="scene.js"></script>
+    <script defer src="ops-data.js"></script>
     <script defer src="app.js"></script>
   </head>
   <body id="top" class="sentinel">
@@ -16,25 +17,16 @@
           <header>
             <div class="wrap">
               <a href="#top" class="brand"
-                ><svg
-                  width="34"
-                  height="34"
-                  viewBox="0 0 36 36"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                >
-                  <path
-                    d="M18 2Q25 6 32 7V15Q32 26 18 34Q4 26 4 15V7Q11 6 18 2Z M8 17H14L17 11L20 23L23 17H28"
-                  /></svg
-                >Sentinel</a
+                ><img src="shield.svg" width="36" height="36" alt="" />Sentinel</a
               >
               <nav>
-                <a href="#story">How it works</a><a href="#lab">Telemetry</a
-                ><a href="#details">Endpoints</a>
+                <a href="#infra">Architecture</a>
+                <a href="#pipeline">Pipeline</a>
+                <a href="#lab">Telemetry</a>
+                <a href="#finops">Cost</a>
               </nav>
               <a class="repo" href="#workspace"
-                >Open workspace &nbsp;
+                >Operations &nbsp;
                 <svg
                   width="13"
                   height="13"
@@ -48,59 +40,52 @@
               ></a>
             </div>
           </header>
-          <h1>SENTINEL</h1>
-          <canvas id="world" aria-hidden="true"></canvas>
-          <div id="front">
-            <div class="tagline">
-              Watching the pulse<br />of your infrastructure.
-            </div>
-            <button id="reset">
-              <canvas width="164" height="164" aria-hidden="true"></canvas>↺
-              Reset view
-            </button>
-            <div class="controls">
-              <button id="sound">Sound off</button
-              ><a href="#story">Scroll to explore ↓</a
-              ><label
-                >Glass
-                <input
-                  aria-label="Glass intensity"
-                  type="range"
-                  value="80"
-                  min="0"
-                  max="100"
-                /><output>0.80</output></label
-              >
-            </div>
+
+          <canvas
+            id="world"
+            tabindex="0"
+            aria-label="Glass heartbeat shield. Drag or use arrow keys to rotate."
+          ></canvas>
+          <div class="intro">
+            <h1>Sentinel</h1>
+            <p>Service health and readiness</p>
+            <a class="start" href="#story">Explore <span>&darr;</span></a>
+          </div>
+          <div class="tools">
+            <label class="glass"
+              >Glass <input type="range" min="0" max="100" value="82" /><output
+                >0.82</output
+              ></label
+            >
+            <button id="reset" title="Reset rotation">&#8634; Reset view</button>
+            <button id="sound">Sound off</button>
+          </div>
+          <div class="steps">
+            <a href="#top">Overview</a>
+            <a href="#story">Health</a>
+            <a href="#score-step">Readiness</a>
+            <a href="#action">Routing</a>
           </div>
           <div class="deck">
             <article>
-              <small>Service health</small>
+              <small>Health</small>
               <div class="plot"></div>
               <h3>Checking…</h3>
-              <p>
-                A successful health check confirms the process is responding.
-              </p>
+              <p></p>
             </article>
             <article>
-              <small>Readiness probe</small>
+              <small>Readiness</small>
               <div class="plot"></div>
               <h3>Checking…</h3>
-              <p>
-                The readiness probe checks whether this instance can accept
-                traffic.
-              </p>
+              <p></p>
             </article>
             <article>
-              <small>Routing decision</small>
+              <small>Routing</small>
               <div class="plot"></div>
               <h3>Waiting…</h3>
               <p></p>
             </article>
-            <div class="steps">
-              <a href="#story">01</a><a href="#score-step">02</a
-              ><a href="#action">03</a>
-            </div>
+            <a class="next" href="#score-step">Next &darr;</a>
           </div>
         </div>
         <div class="marker" id="story"></div>
@@ -110,20 +95,15 @@
       <div id="workspace">
         <div class="wrap">
           <div class="row heading">
-            <h2>System pulse</h2>
-            <a href="https://github.com/yassirHam/sentinel"
-              >GitHub
-              <svg
-                width="13"
-                height="13"
-                viewBox="0 0 14 14"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                aria-hidden="true"
+            <h2>Operations</h2>
+            <div class="pipe-actions">
+              <button type="button" id="sentinel-export-btn" class="repo">
+                Export JSON
+              </button>
+              <a href="https://github.com/yassirHam/sentinel" class="repo"
+                >GitHub ↗</a
               >
-                <path d="M2 12L12 2M3 2H12V11" /></svg
-            ></a>
+            </div>
           </div>
           <small class="badge" id="status" role="status">Connecting…</small>
           <div class="metrics">
@@ -132,11 +112,150 @@
             <div><small>Requests</small><strong>—</strong></div>
             <div><small>Server errors</small><strong>—</strong></div>
           </div>
+
+          <details>
+            <summary>Verification scope</summary>
+            <p class="subcopy">
+              Verified locally: service tests (13/13), Terraform tests (26/26),
+              Trivy IaC (0 MEDIUM+), Kyverno (21/21 offline, 56/56 chart, 13/13
+              live), kind 1.36 (16/16), GitOps (9/9). Pending AWS account:
+              Terraform apply, ECR push, OIDC Cosign signing, EKS deploy.
+            </p>
+          </details>
+
+          <section id="infra">
+            <div class="ops-head">
+              <h2>Architecture</h2>
+              <div
+                class="env-switch"
+                id="env-switch"
+                role="group"
+                aria-label="Target environment"
+              >
+                <button type="button" data-env="dev" aria-pressed="true">
+                  Dev
+                </button>
+                <button type="button" data-env="prod" aria-pressed="false">
+                  Prod
+                </button>
+              </div>
+            </div>
+
+            <div class="infra-layout">
+              <div class="ops-panel">
+                <div class="ops-top">
+                  <span class="ops-title" id="vpc-title">VPC 10.40.0.0/16</span>
+                  <span class="ops-pill verified" id="env-sync-pill"
+                    >Auto-sync</span
+                  >
+                </div>
+                <div class="topo-grid" id="topo-grid"></div>
+                <details>
+                  <summary>Network &amp; cluster specs</summary>
+                  <div class="env-spec-grid" id="env-spec-grid"></div>
+                </details>
+              </div>
+
+              <div class="ops-panel" id="infra-inspector">
+                <div class="ops-top">
+                  <span class="ops-title" id="insp-title">Component</span>
+                  <span class="ops-pill" id="insp-status">—</span>
+                </div>
+                <small class="mono" id="insp-module"></small>
+                <p id="insp-summary" style="margin: 10px 0"></p>
+                <details open>
+                  <summary>Controls</summary>
+                  <ul class="insp-list" id="insp-details"></ul>
+                </details>
+              </div>
+            </div>
+
+            <details>
+              <summary>Kubernetes pods</summary>
+              <div class="ops-panel" style="margin-top: 10px">
+                <div class="table-wrap">
+                  <table class="ops-table" id="pod-table">
+                    <thead>
+                      <tr>
+                        <th>Pod</th>
+                        <th>Namespace</th>
+                        <th>Ready</th>
+                        <th>UID / RootFS</th>
+                        <th>Capabilities</th>
+                        <th>Network</th>
+                        <th>Digest</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+          </section>
+
+          <section id="pipeline">
+            <div class="ops-head">
+              <h2>Pipeline</h2>
+              <div class="pipe-actions">
+                <button type="button" id="pipe-run">Replay</button>
+                <button type="button" id="pipe-fail">Simulate gate</button>
+              </div>
+            </div>
+
+            <div class="pipe-rail" id="pipe-rail"></div>
+
+            <div class="ops-panel pipe-detail" id="pipe-detail">
+              <div class="ops-top">
+                <span class="ops-title" id="pipe-stage-title">Stage</span>
+                <span class="ops-pill" id="pipe-stage-scope">—</span>
+              </div>
+              <p id="pipe-stage-body"></p>
+              <details open>
+                <summary>GitHub Actions runs</summary>
+                <div class="gh-runs-wrap" id="gh-runs-wrap"></div>
+              </details>
+            </div>
+          </section>
+
           <section id="lab">
-            <h2>Live telemetry</h2>
-            <div class="row">
-              <span>Probe latency · ms</span
-              ><button id="refresh">Run probe ↻</button>
+            <div class="ops-head">
+              <h2>Telemetry</h2>
+              <div class="pipe-actions">
+                <button type="button" id="canary-start">Run fault test</button>
+                <button type="button" id="live-fault">Fault</button>
+                <button type="button" id="live-recover">Recover</button>
+              </div>
+            </div>
+
+            <div class="ops-panel canary-box" id="canary-box">
+              <div class="ops-top">
+                <span class="ops-title">Fault recovery</span>
+                <span class="ops-pill" id="canary-badge">Healthy</span>
+              </div>
+              <div class="canary-track">
+                <div
+                  class="canary-stable"
+                  id="canary-stable"
+                  style="width: 100%"
+                >
+                  Healthy (100%)
+                </div>
+                <div class="canary-next" id="canary-next" style="width: 0%"></div>
+              </div>
+              <div
+                id="recovery-warning"
+                class="recovery-warn"
+                role="alert"
+                hidden
+              ></div>
+              <small id="canary-log" class="mono"
+                >Local FastAPI fault &amp; recovery test</small
+              >
+            </div>
+
+            <div class="row" style="margin-top: 24px">
+              <span>Probe latency (ms)</span
+              ><button id="refresh">Probe ↻</button>
             </div>
             <svg
               id="chart"
@@ -146,29 +265,49 @@
               preserveAspectRatio="none"
             ></svg>
             <div class="row">
-              <small id="count">Collecting samples</small
-              ><small>Every 5 seconds</small>
+              <small id="count">Collecting…</small><small>5s interval</small>
+            </div>
+
+            <details id="details">
+              <summary>Endpoint traffic</summary>
+              <div id="routes" style="margin-top: 12px"></div>
+              <a class="link" href="/metrics">Prometheus metrics ↗</a>
+            </details>
+          </section>
+
+          <section id="finops">
+            <div class="ops-head">
+              <h2>Cost &amp; guardrails</h2>
+              <span class="ops-pill">eu-west-3 · dev</span>
+            </div>
+
+            <div class="infra-layout">
+              <div class="ops-panel">
+                <div class="ops-top">
+                  <span class="ops-title">Monthly estimate</span>
+                  <strong class="cost-total" id="cost-total">~$315 / mo</strong>
+                </div>
+                <label class="toggle-row">
+                  <input type="checkbox" id="teardown-toggle" />
+                  <span>Nightly teardown</span>
+                </label>
+                <div id="cost-bars" class="cost-bars"></div>
+              </div>
+
+              <div class="ops-panel">
+                <div class="ops-top">
+                  <span class="ops-title">Plan guardrails</span>
+                  <span class="ops-pill verified">9/9 rules</span>
+                </div>
+                <details open>
+                  <summary>Active checks</summary>
+                  <ul class="insp-list" id="guardrail-list"></ul>
+                </details>
+              </div>
             </div>
           </section>
-          <section id="details">
-            <h2>Endpoint traffic</h2>
-            <div id="routes"></div>
-            <a class="link" href="/metrics"
-              >Raw Prometheus metrics
-              <svg
-                width="13"
-                height="13"
-                viewBox="0 0 14 14"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                aria-hidden="true"
-              >
-                <path d="M2 12L12 2M3 2H12V11" /></svg
-            ></a>
-          </section>
           <footer class="row">
-            Sentinel / Cloud operations<a href="#top">Back to top ↑</a>
+            Sentinel<a href="#top">Top ↑</a>
           </footer>
         </div>
       </div>

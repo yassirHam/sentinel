@@ -1,0 +1,42 @@
+{
+  "executed_at": "2026-12-22T15:25:45Z",
+  "target": "http://127.0.0.1:8000",
+  "experiment": "Live FastAPI readiness gate + service fault-recovery verification (not a Kubernetes deployment rollback)",
+  "passed": true,
+  "steps": [
+    {
+      "phase": "1. Baseline healthy",
+      "healthz": 200,
+      "readyz": 200,
+      "latency_ms": 4.9,
+      "errors_total": 4.0,
+      "verdict": "PASS"
+    },
+    {
+      "phase": "2. Fault detected (readiness gate tripped)",
+      "fault_inject_http": 200,
+      "readyz": 503,
+      "work_http_codes": [
+        500,
+        500,
+        500
+      ],
+      "latency_ms": 28.9,
+      "errors_delta": 4.0,
+      "verdict": "TRIPPED"
+    },
+    {
+      "phase": "3. Service recovery & readiness verification",
+      "recover_http": 200,
+      "readyz": 200,
+      "work_http_codes": [
+        200,
+        200,
+        200
+      ],
+      "recovery_total_ms": 121.0,
+      "errors_delta_after_recovery": 0.0,
+      "verdict": "RECOVERED"
+    }
+  ]
+}

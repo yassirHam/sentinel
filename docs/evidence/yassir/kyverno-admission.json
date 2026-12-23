@@ -1,0 +1,17 @@
+{
+  "provenance": "archived_measurement",
+  "source_doc": "docs/security.md",
+  "verified_on": "2026-10-30",
+  "live_webhooks": {
+    "environment": "kind 1.36",
+    "passed": 13,
+    "failed": 0,
+    "status": "PASS"
+  },
+  "online_cosign": {
+    "environment": "Online",
+    "passed": 2,
+    "failed": 0,
+    "status": "PASS"
+  }
+}

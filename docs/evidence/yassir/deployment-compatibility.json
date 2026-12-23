@@ -1,0 +1,40 @@
+{
+  "matrix": [
+    {
+      "component": "Terraform (AWS VPC/EKS/ECR/RDS/OIDC)",
+      "local_validation": "Mocked tests",
+      "docker_compose": "N/A",
+      "kind": "N/A",
+      "aws": "Pending"
+    },
+    {
+      "component": "FastAPI service (/healthz, /readyz, /metrics)",
+      "local_validation": "Unit-tested",
+      "docker_compose": "Verified",
+      "kind": "Verified",
+      "aws": "Pending"
+    },
+    {
+      "component": "SentinelOps (Incident API, Outbox, Redis, Worker)",
+      "local_validation": "Integration-tested",
+      "docker_compose": "Verified",
+      "kind": "Recorded deployment",
+      "aws": "Pending"
+    },
+    {
+      "component": "Observability (Prometheus, Grafana, Loki, Alloy, Alertmanager)",
+      "local_validation": "Configuration-tested",
+      "docker_compose": "Verified",
+      "kind": "Partial",
+      "aws": "Pending"
+    },
+    {
+      "component": "Argo CD GitOps & Kyverno 1.19 Admission",
+      "local_validation": "Configuration-tested",
+      "docker_compose": "N/A",
+      "kind": "Verified",
+      "aws": "Pending"
+    }
+  ],
+  "network_policy_note": "sentinel-service NetworkPolicy restricts egress to DNS-only for the standalone stateless sample service; sentinel-ops chart defines separate Redis and control-plane connectivity inside sentinel-ops namespace."
+}

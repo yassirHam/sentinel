@@ -1,0 +1,10 @@
+{
+  "provenance": "archived_measurement",
+  "source_doc": "docs/infrastructure.md",
+  "verified_on": "2026-10-30",
+  "environment": "Offline",
+  "command": "terraform validate (all 8 modules and stacks)",
+  "passed": 8,
+  "failed": 0,
+  "status": "PASS"
+}

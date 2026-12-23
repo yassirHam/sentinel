@@ -1,0 +1,466 @@
+{
+    "fetched_at":  "2026-12-23T19:33:27Z",
+    "repo":  "yassirHam/sentinel",
+    "latest_sentinel_id":  51381482197,
+    "latest_infra_id":  51381482121,
+    "latest_commit":  "e795d575d09826ed538b8b59d33442b769d5f0ca",
+    "latest_sentinel_jobs":  [
+                                 {
+                                     "completedAt":  "2026-12-23T16:27:39Z",
+                                     "conclusion":  "success",
+                                     "databaseId":  158752096997,
+                                     "name":  "evaluation",
+                                     "startedAt":  "2026-12-23T16:26:24Z",
+                                     "status":  "completed",
+                                     "steps":  [
+                                                   {
+                                                       "completedAt":  "2026-12-23T16:26:26Z",
+                                                       "conclusion":  "success",
+                                                       "name":  "Set up job",
+                                                       "number":  1,
+                                                       "startedAt":  "2026-12-23T16:26:25Z",
+                                                       "status":  "completed"
+                                                   },
+                                                   {
+                                                       "completedAt":  "2026-12-23T16:26:28Z",
+                                                       "conclusion":  "success",
+                                                       "name":  "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+                                                       "number":  2,
+                                                       "startedAt":  "2026-12-23T16:26:26Z",
+                                                       "status":  "completed"
+                                                   },
+                                                   {
+                                                       "completedAt":  "2026-12-23T16:26:28Z",
+                                                       "conclusion":  "success",
+                                                       "name":  "Run echo \"sha=$(cat sentinel/integration/orion.rev)\" \u003e\u003e \"$GITHUB_OUTPUT\"",
+                                                       "number":  3,
+                                                       "startedAt":  "2026-12-23T16:26:28Z",
+                                                       "status":  "completed"
+                                                   },
+                                                   {
+                                                       "completedAt":  "2026-12-23T16:26:29Z",
+                                                       "conclusion":  "success",
+                                                       "name":  "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+                                                       "number":  4,
+                                                       "startedAt":  "2026-12-23T16:26:28Z",
+                                                       "status":  "completed"
+                                                   },
+                                                   {
+                                                       "completedAt":  "2026-12-23T16:27:36Z",
+                                                       "conclusion":  "success",
+                                                       "name":  "Run ORION_REVISION=$(git -C ../orion rev-parse HEAD)",
+                                                       "number":  5,
+                                                       "startedAt":  "2026-12-23T16:26:29Z",
+                                                       "status":  "completed"
+                                                   },
+                                                   {
+                                                       "completedAt":  "2026-12-23T16:27:36Z",
+                                                       "conclusion":  "success",
+                                                       "name":  "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+                                                       "number":  9,
+                                                       "startedAt":  "2026-12-23T16:27:36Z",
+                                                       "status":  "completed"
+                                                   },
+                                                   {
+                                                       "completedAt":  "2026-12-23T16:27:36Z",
+                                                       "conclusion":  "success",
+                                                       "name":  "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+                                                       "number":  10,
+                                                       "startedAt":  "2026-12-23T16:27:36Z",
+                                                       "status":  "completed"
+                                                   },
+                                                   {
+                                                       "completedAt":  "2026-12-23T16:27:36Z",
+                                                       "conclusion":  "success",
+                                                       "name":  "Complete job",
+                                                       "number":  11,
+                                                       "startedAt":  "2026-12-23T16:27:36Z",
+                                                       "status":  "completed"
+                                                   }
+                                               ],
+                                     "url":  "https://github.com/yassirHam/sentinel/actions/runs/51381482197/job/158752096997"
+                                 },
+                                 {
+                                     "completedAt":  "2026-12-23T16:26:43Z",
+                                     "conclusion":  "success",
+                                     "databaseId":  158752097586,
+                                     "name":  "checks",
+                                     "startedAt":  "2026-12-23T16:26:24Z",
+                                     "status":  "completed",
+                                     "steps":  [
+                                                   {
+                                                       "completedAt":  "2026-12-23T16:26:26Z",
+                                                       "conclusion":  "success",
+                                                       "name":  "Set up job",
+                                                       "number":  1,
+                                                       "startedAt":  "2026-12-23T16:26:25Z",
+                                                       "status":  "completed"
+                                                   },
+                                                   {
+                                                       "completedAt":  "2026-12-23T16:26:27Z",
+                                                       "conclusion":  "success",
+                                                       "name":  "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+                                                       "number":  2,
+                                                       "startedAt":  "2026-12-23T16:26:26Z",
+                                                       "status":  "completed"
+                                                   },
+                                                   {
+                                                       "completedAt":  "2026-12-23T16:26:27Z",
+                                                       "conclusion":  "success",
+                                                       "name":  "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+                                                       "number":  3,
+                                                       "startedAt":  "2026-12-23T16:26:27Z",
+                                                       "status":  "completed"
+                                                   },
+                                                   {
+                                                       "completedAt":  "2026-12-23T16:26:41Z",
+                                                       "conclusion":  "success",
+                                                       "name":  "Run python -m pip install --require-hashes -r requirements.txt -r requirements-dev.txt",
+                                                       "number":  4,
+                                                       "startedAt":  "2026-12-23T16:26:27Z",
+                                                       "status":  "completed"
+                                                   },
+                                                   {
+                                                       "completedAt":  "2026-12-23T16:26:41Z",
+                                                       "conclusion":  "success",
+                                                       "name":  "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+                                                       "number":  7,
+                                                       "startedAt":  "2026-12-23T16:26:41Z",
+                                                       "status":  "completed"
+                                                   },
+                                                   {
+                                                       "completedAt":  "2026-12-23T16:26:41Z",
+                                                       "conclusion":  "success",
+                                                       "name":  "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+                                                       "number":  8,
+                                                       "startedAt":  "2026-12-23T16:26:41Z",
+                                                       "status":  "completed"
+                                                   },
+                                                   {
+                                                       "completedAt":  "2026-12-23T16:26:41Z",
+                                                       "conclusion":  "success",
+                                                       "name":  "Complete job",
+                                                       "number":  9,
+                                                       "startedAt":  "2026-12-23T16:26:41Z",
+                                                       "status":  "completed"
+                                                   }
+                                               ],
+                                     "url":  "https://github.com/yassirHam/sentinel/actions/runs/51381482197/job/158752097586"
+                                 },
+                                 {
+                                     "completedAt":  "2026-12-23T16:27:17Z",
+                                     "conclusion":  "success",
+                                     "databaseId":  158752097800,
+                                     "name":  "build",
+                                     "startedAt":  "2026-12-23T16:26:25Z",
+                                     "status":  "completed",
+                                     "steps":  [
+                                                   {
+                                                       "completedAt":  "2026-12-23T16:26:27Z",
+                                                       "conclusion":  "success",
+                                                       "name":  "Set up job",
+                                                       "number":  1,
+                                                       "startedAt":  "2026-12-23T16:26:26Z",
+                                                       "status":  "completed"
+                                                   },
+                                                   {
+                                                       "completedAt":  "2026-12-23T16:26:29Z",
+                                                       "conclusion":  "success",
+                                                       "name":  "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+                                                       "number":  2,
+                                                       "startedAt":  "2026-12-23T16:26:27Z",
+                                                       "status":  "completed"
+                                                   },
+                                                   {
+                                                       "completedAt":  "2026-12-23T16:27:14Z",
+                                                       "conclusion":  "success",
+                                                       "name":  "Run bash scripts/check_image.sh",
+                                                       "number":  3,
+                                                       "startedAt":  "2026-12-23T16:26:29Z",
+                                                       "status":  "completed"
+                                                   },
+                                                   {
+                                                       "completedAt":  "2026-12-23T16:27:14Z",
+                                                       "conclusion":  "success",
+                                                       "name":  "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+                                                       "number":  6,
+                                                       "startedAt":  "2026-12-23T16:27:14Z",
+                                                       "status":  "completed"
+                                                   },
+                                                   {
+                                                       "completedAt":  "2026-12-23T16:27:14Z",
+                                                       "conclusion":  "success",
+                                                       "name":  "Complete job",
+                                                       "number":  7,
+                                                       "startedAt":  "2026-12-23T16:27:14Z",
+                                                       "status":  "completed"
+                                                   }
+                                               ],
+                                     "url":  "https://github.com/yassirHam/sentinel/actions/runs/51381482197/job/158752097800"
+                                 },
+                                 {
+                                     "completedAt":  "2026-12-23T16:30:30Z",
+                                     "conclusion":  "success",
+                                     "databaseId":  158752098314,
+                                     "name":  "observability",
+                                     "startedAt":  "2026-12-23T16:26:24Z",
+                                     "status":  "completed",
+                                     "steps":  [
+                                                   {
+                                                       "completedAt":  "2026-12-23T16:26:27Z",
+                                                       "conclusion":  "success",
+                                                       "name":  "Set up job",
+                                                       "number":  1,
+                                                       "startedAt":  "2026-12-23T16:26:25Z",
+                                                       "status":  "completed"
+                                                   },
+                                                   {
+                                                       "completedAt":  "2026-12-23T16:26:29Z",
+                                                       "conclusion":  "success",
+                                                       "name":  "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+                                                       "number":  2,
+                                                       "startedAt":  "2026-12-23T16:26:27Z",
+                                                       "status":  "completed"
+                                                   },
+                                                   {
+                                                       "completedAt":  "2026-12-23T16:26:55Z",
+                                                       "conclusion":  "success",
+                                                       "name":  "Run docker compose up -d --build",
+                                                       "number":  3,
+                                                       "startedAt":  "2026-12-23T16:26:29Z",
+                                                       "status":  "completed"
+                                                   },
+                                                   {
+                                                       "completedAt":  "2026-12-23T16:29:23Z",
+                                                       "conclusion":  "success",
+                                                       "name":  "Run python3 scripts/check_observability.py",
+                                                       "number":  4,
+                                                       "startedAt":  "2026-12-23T16:26:55Z",
+                                                       "status":  "completed"
+                                                   },
+                                                   {
+                                                       "completedAt":  "2026-12-23T16:30:28Z",
+                                                       "conclusion":  "success",
+                                                       "name":  "Incident bus, SentinelOps, chaos and disaster recovery",
+                                                       "number":  5,
+                                                       "startedAt":  "2026-12-23T16:29:23Z",
+                                                       "status":  "completed"
+                                                   },
+                                                   {
+                                                       "completedAt":  "2026-12-23T16:30:29Z",
+                                                       "conclusion":  "success",
+                                                       "name":  "Run docker compose logs --no-color \u003e /tmp/sentinel-observability.log",
+                                                       "number":  6,
+                                                       "startedAt":  "2026-12-23T16:30:28Z",
+                                                       "status":  "completed"
+                                                   },
+                                                   {
+                                                       "completedAt":  "2026-12-23T16:30:29Z",
+                                                       "conclusion":  "success",
+                                                       "name":  "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+                                                       "number":  12,
+                                                       "startedAt":  "2026-12-23T16:30:29Z",
+                                                       "status":  "completed"
+                                                   },
+                                                   {
+                                                       "completedAt":  "2026-12-23T16:30:29Z",
+                                                       "conclusion":  "success",
+                                                       "name":  "Complete job",
+                                                       "number":  13,
+                                                       "startedAt":  "2026-12-23T16:30:29Z",
+                                                       "status":  "completed"
+                                                   }
+                                               ],
+                                     "url":  "https://github.com/yassirHam/sentinel/actions/runs/51381482197/job/158752098314"
+                                 },
+                                 {
+                                     "completedAt":  "2026-12-23T16:27:39Z",
+                                     "conclusion":  "skipped",
+                                     "databaseId":  158753066098,
+                                     "name":  "publish",
+                                     "startedAt":  "2026-12-23T16:27:39Z",
+                                     "status":  "completed",
+                                     "steps":  [
+
+                                               ],
+                                     "url":  "https://github.com/yassirHam/sentinel/actions/runs/51381482197/job/158753066098"
+                                 }
+                             ],
+    "latest_infra_jobs":  [
+                              {
+                                  "completedAt":  "2026-12-23T16:27:50Z",
+                                  "conclusion":  "success",
+                                  "databaseId":  158752097978,
+                                  "name":  "validate",
+                                  "startedAt":  "2026-12-23T16:26:25Z",
+                                  "status":  "completed",
+                                  "steps":  [
+                                                {
+                                                    "completedAt":  "2026-12-23T16:26:27Z",
+                                                    "conclusion":  "success",
+                                                    "name":  "Set up job",
+                                                    "number":  1,
+                                                    "startedAt":  "2026-12-23T16:26:26Z",
+                                                    "status":  "completed"
+                                                },
+                                                {
+                                                    "completedAt":  "2026-12-23T16:26:28Z",
+                                                    "conclusion":  "success",
+                                                    "name":  "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+                                                    "number":  2,
+                                                    "startedAt":  "2026-12-23T16:26:27Z",
+                                                    "status":  "completed"
+                                                },
+                                                {
+                                                    "completedAt":  "2026-12-23T16:27:47Z",
+                                                    "conclusion":  "success",
+                                                    "name":  "Run python tools/tools.py install --only terraform tflint trivy",
+                                                    "number":  3,
+                                                    "startedAt":  "2026-12-23T16:26:28Z",
+                                                    "status":  "completed"
+                                                },
+                                                {
+                                                    "completedAt":  "2026-12-23T16:27:47Z",
+                                                    "conclusion":  "success",
+                                                    "name":  "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+                                                    "number":  6,
+                                                    "startedAt":  "2026-12-23T16:27:47Z",
+                                                    "status":  "completed"
+                                                },
+                                                {
+                                                    "completedAt":  "2026-12-23T16:27:47Z",
+                                                    "conclusion":  "success",
+                                                    "name":  "Complete job",
+                                                    "number":  7,
+                                                    "startedAt":  "2026-12-23T16:27:47Z",
+                                                    "status":  "completed"
+                                                }
+                                            ],
+                                  "url":  "https://github.com/yassirHam/sentinel/actions/runs/51381482121/job/158752097978"
+                              },
+                              {
+                                  "completedAt":  "2026-12-23T16:27:52Z",
+                                  "conclusion":  "skipped",
+                                  "databaseId":  158753238463,
+                                  "name":  "platform",
+                                  "startedAt":  "2026-12-23T16:27:52Z",
+                                  "status":  "completed",
+                                  "steps":  [
+
+                                            ],
+                                  "url":  "https://github.com/yassirHam/sentinel/actions/runs/51381482121/job/158753238463"
+                              }
+                          ],
+    "runs":  [
+                 {
+                     "conclusion":  "success",
+                     "createdAt":  "2026-12-23T16:26:21Z",
+                     "databaseId":  51381482197,
+                     "headBranch":  "feat/amine-observability",
+                     "headSha":  "e795d575d09826ed538b8b59d33442b769d5f0ca",
+                     "status":  "completed",
+                     "updatedAt":  "2026-12-23T16:30:31Z",
+                     "url":  "https://github.com/yassirHam/sentinel/actions/runs/51381482197",
+                     "workflowName":  "Sentinel"
+                 },
+                 {
+                     "conclusion":  "success",
+                     "createdAt":  "2026-12-23T16:26:21Z",
+                     "databaseId":  51381482121,
+                     "headBranch":  "feat/amine-observability",
+                     "headSha":  "e795d575d09826ed538b8b59d33442b769d5f0ca",
+                     "status":  "completed",
+                     "updatedAt":  "2026-12-23T16:27:52Z",
+                     "url":  "https://github.com/yassirHam/sentinel/actions/runs/51381482121",
+                     "workflowName":  "Infrastructure"
+                 },
+                 {
+                     "conclusion":  "success",
+                     "createdAt":  "2026-12-23T16:20:41Z",
+                     "databaseId":  51380248531,
+                     "headBranch":  "feat/amine-observability",
+                     "headSha":  "a4bc64b7fce1bf8eb0ad00df7e9bbeac0af1d0d4",
+                     "status":  "completed",
+                     "updatedAt":  "2026-12-23T16:21:57Z",
+                     "url":  "https://github.com/yassirHam/sentinel/actions/runs/51380248531",
+                     "workflowName":  "Infrastructure"
+                 },
+                 {
+                     "conclusion":  "failure",
+                     "createdAt":  "2026-12-23T16:20:41Z",
+                     "databaseId":  51380248392,
+                     "headBranch":  "feat/amine-observability",
+                     "headSha":  "a4bc64b7fce1bf8eb0ad00df7e9bbeac0af1d0d4",
+                     "status":  "completed",
+                     "updatedAt":  "2026-12-23T16:24:39Z",
+                     "url":  "https://github.com/yassirHam/sentinel/actions/runs/51380248392",
+                     "workflowName":  "Sentinel"
+                 },
+                 {
+                     "conclusion":  "success",
+                     "createdAt":  "2026-12-22T16:43:53Z",
+                     "databaseId":  51113243655,
+                     "headBranch":  "main",
+                     "headSha":  "bcc452a78c4c7ce7b11f6ae35bd0a640cace96c8",
+                     "status":  "completed",
+                     "updatedAt":  "2026-12-22T16:44:47Z",
+                     "url":  "https://github.com/yassirHam/sentinel/actions/runs/51113243655",
+                     "workflowName":  "Dependabot Updates"
+                 },
+                 {
+                     "conclusion":  "success",
+                     "createdAt":  "2026-12-22T16:43:53Z",
+                     "databaseId":  51113243296,
+                     "headBranch":  "main",
+                     "headSha":  "bcc452a78c4c7ce7b11f6ae35bd0a640cace96c8",
+                     "status":  "completed",
+                     "updatedAt":  "2026-12-22T16:44:45Z",
+                     "url":  "https://github.com/yassirHam/sentinel/actions/runs/51113243296",
+                     "workflowName":  "Dependabot Updates"
+                 },
+                 {
+                     "conclusion":  "success",
+                     "createdAt":  "2026-12-22T16:43:53Z",
+                     "databaseId":  51113243220,
+                     "headBranch":  "main",
+                     "headSha":  "bcc452a78c4c7ce7b11f6ae35bd0a640cace96c8",
+                     "status":  "completed",
+                     "updatedAt":  "2026-12-22T16:44:35Z",
+                     "url":  "https://github.com/yassirHam/sentinel/actions/runs/51113243220",
+                     "workflowName":  "Dependabot Updates"
+                 },
+                 {
+                     "conclusion":  "success",
+                     "createdAt":  "2026-12-22T13:24:08Z",
+                     "databaseId":  51068661125,
+                     "headBranch":  "main",
+                     "headSha":  "bcc452a78c4c7ce7b11f6ae35bd0a640cace96c8",
+                     "status":  "completed",
+                     "updatedAt":  "2026-12-22T13:25:48Z",
+                     "url":  "https://github.com/yassirHam/sentinel/actions/runs/51068661125",
+                     "workflowName":  "Infrastructure"
+                 },
+                 {
+                     "conclusion":  "success",
+                     "createdAt":  "2026-12-22T13:24:08Z",
+                     "databaseId":  51068661124,
+                     "headBranch":  "main",
+                     "headSha":  "bcc452a78c4c7ce7b11f6ae35bd0a640cace96c8",
+                     "status":  "completed",
+                     "updatedAt":  "2026-12-22T13:25:11Z",
+                     "url":  "https://github.com/yassirHam/sentinel/actions/runs/51068661124",
+                     "workflowName":  "Sentinel"
+                 },
+                 {
+                     "conclusion":  "success",
+                     "createdAt":  "2026-12-22T12:59:12Z",
+                     "databaseId":  51063552895,
+                     "headBranch":  "dependabot/pip/integration/numpy-gte-2.5.5-and-lt-3",
+                     "headSha":  "d35d84bacac721d9a2aae173a99dccad1524893d",
+                     "status":  "completed",
+                     "updatedAt":  "2026-12-22T13:00:18Z",
+                     "url":  "https://github.com/yassirHam/sentinel/actions/runs/51063552895",
+                     "workflowName":  "Sentinel"
+                 }
+             ]
+}

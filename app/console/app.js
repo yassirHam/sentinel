@@ -10,9 +10,10 @@ function chapter(i, headline, graphic, caption) {
   const c = cards[i];
   c.querySelector("h3").textContent = headline;
   c.querySelector(".plot").innerHTML =
-    '<svg viewBox="0 0 480 180" aria-hidden="true" fill="none" stroke="#98cdff" stroke-width="3">' +
+    '<svg viewBox="0 0 480 180" aria-hidden="true" fill="none" stroke="#52ffd6" stroke-width="3">' +
     graphic +
     "</svg>";
+  if (!graphic) c.querySelector(".plot").replaceChildren();
   if (caption) c.querySelector("p").textContent = caption;
 }
 function verdict(ok) {
@@ -73,6 +74,7 @@ async function updateService() {
       typeof ready.ready !== "boolean"
     )
       throw Error();
+    document.body.dataset.route = ready.ready;
     signal(ready.ready ? 0x72ffdf : 0xff915a);
     const label = ms.toFixed(1) + " ms";
     metrics([
@@ -105,12 +107,13 @@ async function updateService() {
       0,
       "HTTP 200",
       '<path d="M30 95H140L177 70L210 120L250 24L285 140L320 95H450"/>',
+      "",
     );
     chapter(
       1,
       ready.ready ? "Ready" : "Not ready",
       verdict(ready.ready),
-      "The latest browser request to /readyz took " + label + ".",
+      label,
     );
     chapter(
       2,
@@ -118,18 +121,17 @@ async function updateService() {
       '<path d="M50 90H190M290 90H430M400 60L430 90L400 120"/><circle cx="240" cy="90" r="50" fill="' +
         (ready.ready ? "#5ddcb1" : "#fc8855") +
         '"/>',
-      ready.ready
-        ? "The service is ready to receive requests."
-        : "The process is alive. Keep it out of rotation until readiness recovers.",
+      "",
     );
   } catch {
+    delete document.body.dataset.route;
     signal(0x9aa4b4);
     metrics(["Unknown", "—", "—", "—"]);
     statusLine.textContent = "Connection lost · Retrying";
     select("#routes").textContent = "Metrics unavailable";
-    cards.forEach((_, i) =>
-      chapter(i, "Unavailable", "", "No current probe result."),
-    );
+    chapter(0, "Unknown", "", "");
+    chapter(1, "Unknown", "", "");
+    chapter(2, "Offline", "", "");
   } finally {
     probe.disabled = false;
   }
@@ -142,3 +144,424 @@ function signal(color) {
   document.body.dataset.signal = color;
   document.dispatchEvent(new CustomEvent("readiness", { detail: color }));
 }
+
+
+/* ===== SENTINEL Cloud Operations Control Center Interactivity (P0–P2) ===== */
+(function initSentinelOpsCenter() {
+  const S = window.SENTINEL_OPS;
+  if (!S) return;
+
+  let activeEnv = "dev";
+  let activeNodeId = S.infraNodes[3].id;
+  let activeStageId = S.pipeline[0].id;
+  let failMode = false;
+
+  function statusMeta(st) {
+    if (st === "verified_kind") return ["Verified · kind 1.36", "verified"];
+    if (st === "verified_plan") return ["Verified · TF/Kyverno", "verified"];
+    if (st === "pending_aws") return ["Pending AWS apply", "pending"];
+    if (st === "failed") return ["Blocked by policy", "fail"];
+    return ["Verified", "verified"];
+  }
+
+  function renderInfra() {
+    const env = S.environments[activeEnv];
+    select("#vpc-title").textContent = "VPC " + env.vpc;
+    select("#env-sync-pill").textContent = env.syncPolicy;
+
+    const specs = [
+      ["Public subnets", env.publicSubnets],
+      ["Private subnets", env.privateSubnets],
+      ["Database subnets", env.dbSubnets],
+      ["VPC endpoints", env.endpoints],
+      ["EKS node pools", env.nodePools],
+      ["Admission & RDS", env.admission + " · " + env.rds],
+    ];
+    select("#env-spec-grid").innerHTML = specs
+      .map(([k, v]) => `<div class="spec-item">${k}<b>${v}</b></div>`)
+      .join("");
+
+    const grid = select("#topo-grid");
+    grid.innerHTML = S.infraNodes
+      .map((n) => {
+        const [label] = statusMeta(n.status);
+        return `<button type="button" class="topo-node ${n.id === activeNodeId ? "active" : ""}" data-node="${n.id}">
+          <span class="layer">${n.layer}</span>
+          <b>${n.title}</b>
+          <small>${label}</small>
+        </button>`;
+      })
+      .join("");
+
+    const node = S.infraNodes.find((n) => n.id === activeNodeId) || S.infraNodes[0];
+    const [stLabel, stCls] = statusMeta(node.status);
+    select("#insp-title").textContent = node.title;
+    const pill = select("#insp-status");
+    pill.textContent = stLabel;
+    pill.className = "ops-pill " + stCls;
+    select("#insp-module").textContent = node.module;
+    select("#insp-summary").textContent = node.summary;
+    select("#insp-details").innerHTML = node.details.map((d) => `<li>${d}</li>`).join("");
+  }
+
+  select("#env-switch").onclick = (e) => {
+    const btn = e.target.closest("button[data-env]");
+    if (!btn) return;
+    activeEnv = btn.dataset.env;
+    select("#env-switch")
+      .querySelectorAll("button")
+      .forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+    renderInfra();
+  };
+  select("#topo-grid").onclick = (e) => {
+    const btn = e.target.closest("button[data-node]");
+    if (!btn) return;
+    activeNodeId = btn.dataset.node;
+    renderInfra();
+  };
+
+  // Pod explorer table
+  const podBody = select("#pod-table tbody");
+  if (podBody) {
+    podBody.innerHTML = S.pods
+      .map(
+        (p) =>
+          `<tr><td>${p.name}</td><td>${p.ns}</td><td style="color:#6ff7d4">${p.ready} ${p.status}</td><td>UID ${p.uid} · RO ${p.ro}</td><td>${p.caps}</td><td>${p.netpol}</td><td>${p.digest}</td></tr>`,
+      )
+      .join("");
+  }
+
+  // ===== Pipeline visualizer =====
+  function renderPipeline() {
+    const rail = select("#pipe-rail");
+    rail.innerHTML = S.pipeline
+      .map((st, idx) => {
+        const isFail = failMode && st.id === "argocd";
+        const isBlocked = failMode && idx > 5;
+        const cls = isFail ? "failed" : isBlocked ? "pending_aws" : st.status;
+        const badge = isFail ? "DENIED" : isBlocked ? "HALTED" : st.duration;
+        return `<button type="button" class="pipe-step ${cls} ${st.id === activeStageId ? "active" : ""}" data-stage="${st.id}">
+          <b>${st.label}</b>
+          <div class="pmeta"><span>${st.scope}</span><span>${badge}</span></div>
+        </button>`;
+      })
+      .join("");
+
+    const st = S.pipeline.find((x) => x.id === activeStageId) || S.pipeline[0];
+    const isFail = failMode && st.id === "argocd";
+    select("#pipe-stage-title").textContent = st.label + " · " + (isFail ? "REJECTED" : st.duration);
+    const sp = select("#pipe-stage-scope");
+    sp.textContent = isFail ? "Kyverno Admission Deny" : st.scope;
+    sp.className = "ops-pill " + (isFail ? "fail" : st.status === "pending_aws" ? "pending" : "verified");
+    select("#pipe-stage-body").textContent = isFail
+      ? "Blocked: " + st.failReason + " (sentinel-verify-signed-images enforces Fulcio GitHub OIDC identity + SPDX SBOM attestation)."
+      : st.evidence;
+  }
+
+  select("#pipe-rail").onclick = (e) => {
+    const btn = e.target.closest("button[data-stage]");
+    if (!btn) return;
+    activeStageId = btn.dataset.stage;
+    renderPipeline();
+  };
+
+  let replayTimer = null;
+  select("#pipe-run").onclick = () => {
+    failMode = false;
+    if (replayTimer) clearInterval(replayTimer);
+    let idx = 0;
+    activeStageId = S.pipeline[0].id;
+    renderPipeline();
+    replayTimer = setInterval(() => {
+      idx++;
+      if (idx >= S.pipeline.length) {
+        clearInterval(replayTimer);
+        replayTimer = null;
+        return;
+      }
+      activeStageId = S.pipeline[idx].id;
+      renderPipeline();
+    }, 550);
+  };
+
+  select("#pipe-fail").onclick = () => {
+    if (replayTimer) {
+      clearInterval(replayTimer);
+      replayTimer = null;
+    }
+    failMode = !failMode;
+    activeStageId = "argocd";
+    renderPipeline();
+  };
+
+  // ===== Canary + Automated Rollback Demo =====
+  let canaryTimer = null;
+  select("#canary-start").onclick = () => {
+    if (canaryTimer) clearInterval(canaryTimer);
+    const steps = [
+      { stable: 90, next: 10, badge: "Canary 10% · Probing", cls: "verified", log: "Argo CD rolled digest sha256:b71e… to 10% traffic. /healthz 200, /readyz 200." },
+      { stable: 50, next: 50, badge: "Canary 50% · Monitoring RED", cls: "verified", log: "Promoting to 50%. Prometheus scraping sentinel_request_latency_seconds & errors." },
+      { stable: 50, next: 50, badge: "FAULT · /readyz 503 + 5xx spike", cls: "fail", log: "Canary pod injected fault (50% HTTP 500, /readyz 503). Readiness gate tripped." },
+      { stable: 100, next: 0, badge: "Rolled back · Stable v1.0 (100%)", cls: "pending", log: "Automated rollback completed: traffic shifted 100% back to last verified digest sha256:9f4a…c31e." },
+    ];
+    let i = 0;
+    const apply = () => {
+      const s = steps[i];
+      select("#canary-stable").style.width = s.stable + "%";
+      select("#canary-stable").textContent = s.stable ? `Stable (${s.stable}%)` : "";
+      select("#canary-next").style.width = s.next + "%";
+      select("#canary-next").textContent = s.next ? `Canary (${s.next}%)` : "";
+      const b = select("#canary-badge");
+      b.textContent = s.badge;
+      b.className = "ops-pill " + s.cls;
+      select("#canary-log").textContent = s.log;
+      i++;
+      if (i >= steps.length) {
+        clearInterval(canaryTimer);
+        canaryTimer = null;
+      }
+    };
+    apply();
+    canaryTimer = setInterval(apply, 1400);
+  };
+
+  // Optional live /fault and /recover buttons (graceful when static or disabled)
+  select("#live-fault").onclick = async () => {
+    try {
+      const r = await fetch("/fault?rate=0.5&unready=true", { method: "POST" });
+      select("#canary-log").textContent = r.ok
+        ? "Live /fault injected on local Sentinel service. Next probe will reflect unready state."
+        : `POST /fault returned HTTP ${r.status} (requires FastAPI with ENABLE_FAULT_INJECTION=true).`;
+      updateService();
+    } catch {
+      select("#canary-log").textContent = "Live FastAPI backend offline; use the Canary + Rollback demo above.";
+    }
+  };
+  select("#live-recover").onclick = async () => {
+    try {
+      const r = await fetch("/recover", { method: "POST" });
+      select("#canary-log").textContent = r.ok
+        ? "Live /recover sent. Service readiness restored."
+        : `POST /recover returned HTTP ${r.status}.`;
+      updateService();
+    } catch {
+      select("#canary-log").textContent = "Live FastAPI backend offline.";
+    }
+  };
+
+  // ===== FinOps Cost & Guardrails =====
+  function renderCosts() {
+    const night = select("#teardown-toggle").checked;
+    let total = 0;
+    const rows = S.costItems.map((c) => {
+      const val = Math.round(c.base * (1 - (night ? c.nightDiscount : 0)));
+      total += val;
+      return `<div class="crow"><span>${c.name}</span><div class="ctrack"><div class="cfill" style="width:${(val / 140) * 100}%"></div></div><span>~$${val}</span></div>`;
+    });
+    select("#cost-bars").innerHTML = rows.join("");
+    select("#cost-total").textContent = `~$${total} / mo`;
+  }
+  select("#teardown-toggle").onchange = renderCosts;
+
+  select("#guardrail-list").innerHTML = S.planGuardrails.map((g) => `<li>${g}</li>`).join("");
+
+  renderInfra();
+  renderPipeline();
+  renderCosts();
+})();
+
+
+/* ===== SENTINEL Real CI/CD Runs, Live Rollback & Evidence Export ===== */
+(function wireSentinelRealEvidence() {
+  let ciData = null;
+  let rollbackData = null;
+
+  // 1. Load real GitHub Actions runs (supports both plain arrays and PS ConvertTo-Json {value:[]})
+  fetch("evidence/ci_runs.json", { cache: "no-store" })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((data) => {
+      const list = Array.isArray(data?.runs)
+        ? data.runs
+        : Array.isArray(data?.runs?.value)
+          ? data.runs.value
+          : [];
+      if (!data || !list.length) return;
+      ciData = { ...data, runs: list };
+      const box = select("#gh-runs-wrap");
+      if (!box) return;
+      const rows = list.slice(0, 6).map((run) => {
+        const cls = run.conclusion === "success" ? "gh-ok" : "gh-fail";
+        const sha = (run.headSha || "").slice(0, 7);
+        const dt = (run.createdAt || "").replace("T", " ").slice(0, 16);
+        return `<div class="gh-run-row">
+          <span class="${cls}">${run.workflowName} · ${run.conclusion}</span>
+          <span>${run.headBranch} (${sha}) · ${dt} UTC</span>
+          <a href="${run.url}" target="_blank" rel="noreferrer">#${run.databaseId} ↗</a>
+          <span>${run.status}</span>
+        </div>`;
+      });
+      box.innerHTML = rows.join("");
+    })
+    .catch(() => {});
+
+  // 2. Load saved real rollback experiment evidence
+  fetch("evidence/rollback_evidence.json", { cache: "no-store" })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((data) => {
+      if (!data) return;
+      rollbackData = data;
+      const s2 = data.steps[1] || {};
+      const s3 = data.steps[2] || {};
+      const log = select("#canary-log");
+      if (log) {
+        log.textContent = `Last run: /readyz ${s2.readyz} → /recover → /readyz ${s3.readyz} (${s3.recovery_total_ms} ms)`;
+      }
+    })
+    .catch(() => {});
+
+  // Bounded-backoff recovery helper + persistent warning banner
+  async function recoverWithBackoff(maxAttempts = 3, baseMs = 300) {
+    let lastStatus = "network error";
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        const res = await fetch("/recover", { method: "POST" });
+        if (res.ok) {
+          const warn = select("#recovery-warning");
+          if (warn) {
+            warn.hidden = true;
+            warn.textContent = "";
+          }
+          return { ok: true, status: res.status, attempts: attempt };
+        }
+        lastStatus = `HTTP ${res.status}`;
+      } catch (e) {
+        lastStatus = e.message || "network error";
+      }
+      if (attempt < maxAttempts) {
+        const delay = Math.min(1500, baseMs * Math.pow(2, attempt - 1));
+        await new Promise((r) => setTimeout(r, delay));
+      }
+    }
+    const warn = select("#recovery-warning");
+    if (warn) {
+      warn.hidden = false;
+      warn.textContent = `WARNING: POST /recover failed after ${maxAttempts} attempts (${lastStatus}). The local Sentinel service may still be faulted or unready — click "POST /recover" or restart the service.`;
+    }
+    return { ok: false, status: lastStatus, attempts: maxAttempts };
+  }
+
+  // Wire manual POST /recover button to bounded backoff + warning clear
+  const manualRecover = select("#live-recover");
+  if (manualRecover) {
+    manualRecover.onclick = async () => {
+      const rec = await recoverWithBackoff(3, 300);
+      const log = select("#canary-log");
+      if (log) {
+        log.textContent = rec.ok
+          ? `Live /recover succeeded on attempt ${rec.attempts} (HTTP ${rec.status}). Service readiness restored.`
+          : `Live /recover failed after ${rec.attempts} attempts (${rec.status}).`;
+      }
+      updateService();
+    };
+  }
+
+  // 3. Upgrade #canary-start to execute REAL HTTP fault -> readiness 503 -> /recover rollback against live FastAPI
+  const btn = select("#canary-start");
+  if (btn) {
+    btn.onclick = async () => {
+      btn.disabled = true;
+      const b = select("#canary-badge");
+      const log = select("#canary-log");
+      const setBar = (st, nx) => {
+        select("#canary-stable").style.width = st + "%";
+        select("#canary-stable").textContent = st ? `Stable (${st}%)` : "";
+        select("#canary-next").style.width = nx + "%";
+        select("#canary-next").textContent = nx ? `Canary (${nx}%)` : "";
+      };
+      let faultInjected = false;
+      let recoveryAttempted = false;
+      try {
+        setBar(50, 50);
+        b.textContent = "LIVE · Injecting /fault";
+        b.className = "ops-pill pending";
+        const fRes = await fetch("/fault?rate=1.0&unready=true", { method: "POST" });
+        if (!fRes.ok) throw new Error(`POST /fault -> HTTP ${fRes.status}`);
+        faultInjected = true;
+        const rdyFault = await fetch("/readyz", { cache: "no-store" });
+        const wrkFault = await fetch("/work?ms=5", { cache: "no-store" });
+        const faultTripped = rdyFault.status === 503 && wrkFault.status === 500;
+        if (!faultTripped) {
+          recoveryAttempted = true;
+          const cleanupRec = await recoverWithBackoff(3, 300);
+          setBar(cleanupRec.ok ? 100 : 50, cleanupRec.ok ? 0 : 50);
+          b.textContent = `EXPERIMENT INVALID · /readyz ${rdyFault.status} · /work ${wrkFault.status}`;
+          b.className = "ops-pill fail";
+          log.textContent = `Fault injection did not trip expected failure gates (expected /readyz 503 and /work 500; got ${rdyFault.status} and ${wrkFault.status}). Recovery not claimed.`;
+          updateService();
+          return;
+        }
+        b.textContent = `LIVE FAULT · /readyz ${rdyFault.status} · /work ${wrkFault.status}`;
+        b.className = "ops-pill fail";
+        log.textContent = `Live readiness gate tripped (/readyz HTTP ${rdyFault.status}, /work HTTP ${wrkFault.status}). Triggering service recovery…`;
+        updateService();
+        await new Promise((r) => setTimeout(r, 1100));
+
+        const t0 = performance.now();
+        recoveryAttempted = true;
+        const rec = await recoverWithBackoff(3, 300);
+        const rdyOk = await fetch("/readyz", { cache: "no-store" });
+        const wrkOk = await fetch("/work?ms=5", { cache: "no-store" });
+        const ms = (performance.now() - t0).toFixed(1);
+        const recovered = faultTripped && rec.ok && rdyOk.status === 200 && wrkOk.status === 200;
+        setBar(recovered ? 100 : 50, recovered ? 0 : 50);
+        if (recovered) {
+          b.textContent = `LIVE RECOVERED · /readyz ${rdyOk.status}`;
+          b.className = "ops-pill verified";
+          log.textContent = `Live FastAPI service recovery verified in ${ms} ms (attempt ${rec.attempts}): POST /recover (${rec.status}) -> /readyz ${rdyOk.status}, /work ${wrkOk.status}.`;
+        } else {
+          b.textContent = `RECOVERY FAILED · /readyz ${rdyOk.status} · /work ${wrkOk.status}`;
+          b.className = "ops-pill fail";
+          log.textContent = `Service recovery check failed after ${ms} ms: POST /recover (${rec.status}, ${rec.attempts} attempts), /readyz (${rdyOk.status}), /work (${wrkOk.status}).`;
+        }
+        updateService();
+      } catch (err) {
+        b.textContent = "Live fault check interrupted";
+        b.className = "ops-pill fail";
+        log.textContent = `Live FastAPI fault experiment error: ${err.message}${faultInjected && !recoveryAttempted ? " (cleanup /recover retrying with backoff)" : ""}`;
+      } finally {
+        if (faultInjected && !recoveryAttempted) {
+          const cleanupRec = await recoverWithBackoff(3, 300);
+          setBar(cleanupRec.ok ? 100 : 50, cleanupRec.ok ? 0 : 50);
+          updateService();
+        }
+        btn.disabled = false;
+      }
+    };
+  }
+
+  // 4. Export Deployment Evidence (JSON)
+  const expBtn = select("#sentinel-export-btn");
+  if (expBtn) {
+    expBtn.onclick = async () => {
+      let liveMetrics = null;
+      try {
+        const r = await fetch("/metrics", { cache: "no-store" });
+        if (r.ok) liveMetrics = await r.text();
+      } catch {}
+      const bundle = {
+        exported_at: new Date().toISOString(),
+        project: "SENTINEL",
+        environments: window.SENTINEL_OPS ? window.SENTINEL_OPS.environments : null,
+        github_actions: ciData,
+        rollback_experiment: rollbackData,
+        live_prometheus_snapshot: liveMetrics,
+      };
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `sentinel-deployment-evidence-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    };
+  }
+})();

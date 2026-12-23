@@ -1,0 +1,12 @@
+{
+  "provenance": "archived_measurement",
+  "source_doc": "docs/infrastructure.md",
+  "verified_on": "2026-10-30",
+  "environment": "Offline",
+  "command": "terraform test (mocked AWS provider)",
+  "passed": 26,
+  "failed": 0,
+  "tflint_issues": 0,
+  "trivy_iac_medium_plus": 0,
+  "status": "PASS"
+}

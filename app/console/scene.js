@@ -1,55 +1,8 @@
 import * as T from "./three.module.min.js";
-const $ = (q) => document.querySelector(q),
-  canvas = $("#world"),
-  title = $("h1"),
-  deck = $(".deck"),
-  front = $("#front"),
-  orion = false;
+const $ = q => document.querySelector(q);
+const canvas = $("#world");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-const slider = $(".controls input"),
-  reset = $("#reset");
-let x = 0,
-  y = 0,
-  px = 0,
-  py = 0,
-  drag = null;
-const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
-slider.oninput = () => {
-  $("output").value = (slider.value / 100).toFixed(2);
-};
-reset.onclick = () => {
-  x = y = px = py = 0;
-};
-canvas.onpointerdown = (e) => {
-  canvas.setPointerCapture(e.pointerId);
-  drag = [e.clientX, e.clientY];
-};
-canvas.onpointermove = (e) => {
-  if (drag) {
-    y += (e.clientX - drag[0]) * 0.009;
-    x += (e.clientY - drag[1]) * 0.009;
-    drag = [e.clientX, e.clientY];
-  } else if (!reduced.matches) {
-    px = e.clientX / innerWidth - 0.5;
-    py = e.clientY / innerHeight - 0.5;
-  }
-};
-canvas.onlostpointercapture = () => (drag = null);
-canvas.onpointerleave = () => {
-  px = py = 0;
-};
-canvas.tabIndex = 0;
-canvas.removeAttribute("aria-hidden");
-canvas.setAttribute(
-  "aria-label",
-  "Rotate glass sculpture with left and right arrows",
-);
-canvas.onkeydown = (e) => {
-  if (["ArrowRight", "ArrowLeft"].includes(e.key)) {
-    y += e.key === "ArrowRight" ? 0.25 : -0.25;
-    e.preventDefault();
-  }
-};
+const clamp = (n, min=0, max=1) => Math.min(max, Math.max(min,n));
 let audio;
 $("#sound").onclick = async () => {
   if (!audio) {
@@ -69,7 +22,99 @@ $("#sound").onclick = async () => {
   $("#sound").textContent =
     "Sound " + (audio.state === "running" ? "on" : "off");
 };
-// Project the grid onto a cylinder. The same texture feeds the background and glass pass.
+
+const pages = [$(".intro"), ...document.querySelectorAll("article")];
+const links = [...document.querySelectorAll(".steps a")];
+const next = $(".next");
+const pin = $(".pin");
+let w,h,ratio,progress=0,angle=0,tilt=0,px=0,py=0,drag,active=-1;
+let frame=0,last=0,time=0,visible=true,turn=0,lean=0;
+function resize(){
+  w=pin.clientWidth;
+  h=pin.clientHeight;
+  ratio=Math.min(devicePixelRatio,1.6,2048/w);
+  stage?.resize();
+  progress=clamp(scrollY/h,0,3);
+  request();
+}
+function request(){
+  if(!frame && visible) frame=requestAnimationFrame(render);
+}
+function chapter(index){
+  active=index;
+  links.forEach((a,i)=>{
+    if(i===index) a.setAttribute("aria-current","step");
+    else a.removeAttribute("aria-current");
+    pages[i].inert=i!==index;
+  });
+  next.href=links[index+1]?.hash || "#workspace";
+  next.textContent=index===3 ? $(".repo").textContent.trim()+" ↓" : "Next ↓";
+  next.inert=!index;
+}
+function render(now){
+  frame=0;
+  const dt=Math.min(.06,(now-last)/1000);
+  last=now;
+  const still=reduced.matches || !stage;
+  if(!still)time+=dt;
+  const target=clamp(scrollY/h,0,3);
+  const ease=still?1:1-Math.exp(-dt*10);
+  progress+=(target-progress)*ease;
+  if(Math.abs(progress-target)<.001) progress=target;
+  turn+=(angle+px*.8-turn)*ease;
+  lean+=(tilt+py*.21-lean)*ease;
+  const p=still?Math.round(progress):progress;
+  if(active!==Math.round(p)) chapter(Math.round(p));
+  if(previous!==p){
+    previous=p;
+    pages.forEach((el,i)=>{
+      const d=i-p;
+      const alpha=clamp(1.24-Math.abs(d)*2.48);
+      el.style.opacity=alpha;
+      el.style.transform="translateY("+d*12+"vh)";
+    });
+    next.style.opacity=clamp(p*2-1);
+  }
+  stage?.draw(p,time,turn,lean);
+  if(!still && stage)request();
+}
+let previous=-1;
+canvas.onpointerdown=e=>{
+  canvas.setPointerCapture(e.pointerId);
+  drag=[e.clientX,e.clientY,angle,tilt];
+};
+canvas.onpointermove=e=>{
+  if(drag){
+    angle=drag[2]+(e.clientX-drag[0])*.009;
+    tilt=clamp(drag[3]+(e.clientY-drag[1])*.004,-.32,.32);
+  }else if(!reduced.matches){
+    px=e.clientX/w-.5;
+    py=e.clientY/h-.5;
+  }
+  request();
+};
+canvas.onlostpointercapture=()=>drag=null;
+canvas.onpointerleave=()=>{px=py=0;request()};
+$("#reset").onclick=()=>{angle=tilt=px=py=0;request()};
+function go(i){
+  scrollTo({top:clamp(i,0,4)*h,behavior:reduced.matches?"instant":"smooth"});
+}
+addEventListener("keydown",e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.target!==canvas)return;
+  const dir={ArrowRight:1,ArrowLeft:-1,ArrowDown:1,ArrowUp:-1}[e.key];
+  if(!dir)return;
+  e.preventDefault();
+  if(e.key==="ArrowRight"||e.key==="ArrowLeft")angle+=dir*.24;
+  else tilt=clamp(tilt+dir*.1,-.32,.32);
+  request();
+});
+addEventListener("scroll",request,{passive:true});
+addEventListener("resize",resize);
+reduced.onchange=()=>{px=py=0;request()};
+new IntersectionObserver(([entry])=>{
+  visible=entry.isIntersecting;
+  if(visible)request();
+}).observe(pin);
 function backdrop(w, h) {
   const image = document.createElement("canvas");
   image.width = w;
@@ -77,9 +122,9 @@ function backdrop(w, h) {
   const c = image.getContext("2d");
   c.translate(w / 2, h / 2);
   const g = c.createRadialGradient(0, 0, 0, 0, 0, Math.max(w * 0.64, h * 0.58));
-  g.addColorStop(0, orion ? "#46319e" : "#065487");
-  g.addColorStop(0.46, orion ? "#1b103d" : "#041829");
-  g.addColorStop(1, "#020307");
+  g.addColorStop(0, "#435db1");
+  g.addColorStop(0.46, "#101744");
+  g.addColorStop(1, "#03040a");
   c.fillStyle = g;
   c.fillRect(-w / 2, -h / 2, w, h);
   const radius = Math.max(w * 0.57, h * 0.68),
@@ -119,24 +164,20 @@ function backdrop(w, h) {
         c.fillRect(u - 1, v - a, 2, 2 * a);
       }
   }
-  const r = Math.min(h * 0.374, w * 0.4);
-  c.strokeStyle = orion ? "#a6a2ff66" : "#43efff44";
-  c.lineWidth = 1;
-  c.beginPath();
-  c.arc(0, 0, r, 0, 7);
-  c.stroke();
-  for (let i = 0; i < 180; i++) {
-    c.rotate(Math.PI / 90);
-    c.fillStyle = i % 5 ? "#aecfff52" : "#aeffff8c";
-    c.fillRect(0, r + 5, 1.3, i % 5 ? 4 : 12);
-  }
+  c.setTransform(1,0,0,1,0,0);
+  const copy=image.cloneNode();
+  copy.getContext("2d").drawImage(image,0,0);
+  const wall = new T.CanvasTexture(copy);
+  c.clearRect(0,0,w,h);
+  c.translate(w/2,h/2);
+  const title=$("h1");
   c.fillStyle = "#fff";
   c.font = "800 240px Manrope";
   c.letterSpacing = "-11px";
   const m = c.measureText(title.textContent);
   c.scale(
     (w * 0.91) / (m.actualBoundingBoxRight + m.actualBoundingBoxLeft),
-    Math.min(h * 0.226, w * (orion ? 0.24 : 0.175)) /
+    Math.min(h * 0.226, w * .178) /
       (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent),
   );
   c.fillText(
@@ -145,15 +186,25 @@ function backdrop(w, h) {
     (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2,
   );
   const tex = new T.CanvasTexture(image);
-  tex.colorSpace = T.SRGBColorSpace;
-  return tex;
+  return {wall, letters:tex};
 }
-const shader = `
-uniform sampler2D screen;
+const background = `
+uniform sampler2D wall,letters;
+uniform float reveal;
 uniform vec2 size;
-uniform float glass;
+vec3 surface(vec2 uv){
+  vec3 env=texture2D(wall,uv).rgb;
+  float shade=mix(.26,1.,smoothstep(.23,.72,uv.x));
+  float word=texture2D(letters,uv).a;
+  return mix(env*mix(1.,shade,reveal),vec3(.975,.985,1.),word*(1.-reveal));
+}
+`;
+const shader = `
+${background}
+uniform float glass, beat;
+uniform vec3 signalColor;
 uniform vec3 tint;
-varying vec3 N,V;
+varying vec3 N,V; varying float phase;
 void main(){
  vec3 n=normalize(N),v=normalize(V);
  vec3 r=reflect(-v,n);
@@ -161,249 +212,141 @@ void main(){
  vec2 p=gl_FragCoord.xy/size;
  vec2 offset=refract(-v,n,.64).xy*vec2(size.y/size.x,1.)*.27;
  vec2 split=offset*(.035+.11*edge);
- vec3 bg=vec3(texture2D(screen,p+offset+split).r,texture2D(screen,p+offset).g,texture2D(screen,p+offset-split).b);
+ vec3 bg=vec3(surface(p+offset+split).r,surface(p+offset).g,surface(p+offset-split).b);
  float band=abs(r.y+.33*r.x+.15*sin(r.z*7.));
  float light=exp(-band*band*48.)+.78*exp(-abs(r.x+.58)*22.)+.48*exp(-abs(r.y-.7)*38.);
  float hair=pow(abs(sin(r.x*8.+r.y*3.)),65.);
- vec3 color=tint*(.27+.64*abs(r.x))+.13*vec3(.5,.6,1.)*sin(12.*r.z);
+ vec3 color=tint*(.18+.5*abs(r.x))+.09*vec3(.5,.6,1.)*sin(12.*r.z);
  color+=mix(tint,vec3(.92,.98,1.),.77)*light+hair*vec3(.18,.29,.46);
  color+=edge*vec3(.67,.85,1.1);
- color=mix(color*.76,color*.65+bg*vec3(.85,.95,1.1),glass);
+ color=mix(color*.92,color*.84+bg*vec3(.69,.74,1.1),glass);
+ float distanceToPulse=abs(fract(phase-beat+.5)-.5);
+ float strength=exp(-distanceToPulse*distanceToPulse*1800.);
+ color=mix(color,signalColor*(.52+light)+edge*.55+bg*.5,strength*.8);
  gl_FragColor=vec4(color,1.);
 }`;
-function createWorld() {
-  const renderer = new T.WebGLRenderer({ canvas, antialias: true });
-  const scene = new T.Scene(),
-    camera = new T.PerspectiveCamera(36, 1, 0.1, 50),
-    object = new T.Group();
-  const uniforms = {
-    screen: { value: null },
-    size: { value: new T.Vector2() },
-    glass: { value: 0.8 },
-    tint: {
-      value: orion
-        ? new T.Vector3(0.41, 0.18, 1)
-        : new T.Vector3(0.01, 0.46, 1),
-    },
+
+const slider=$(".glass input");
+slider.oninput=()=>{
+  $("output").value=(slider.value/100).toFixed(2);
+  request();
+};
+function createWorld(){
+  const renderer=new T.WebGLRenderer({canvas,antialias:true});
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.1,40);
+  const uniforms={
+    wall:{value:null}, letters:{value:null}, size:{value:new T.Vector2()},
+    beat:{value:0},
+    signalColor:{value:new T.Color(Number(document.body.dataset.signal||0x9aa4b4)).convertLinearToSRGB()},
+    tint:{value:new T.Vector3(.17,.29,1)},glass:{value:.82},reveal:{value:0},
   };
-  const material = new T.ShaderMaterial({
+  const plane=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
+    uniforms,depthTest:false,depthWrite:false,
+    vertexShader:"void main(){gl_Position=vec4(position.xy,0.,1.);}",
+    fragmentShader:background+"void main(){gl_FragColor=vec4(surface(gl_FragCoord.xy/size),1.);}",
+  }));
+  plane.frustumCulled=false;
+  plane.renderOrder=-1;
+  scene.add(plane);
+  const material=new T.ShaderMaterial({
     uniforms,
-    vertexShader: `varying vec3 N,V;void main(){vec4 pos=modelViewMatrix*vec4(position,1.);N=normalMatrix*normal;V=-pos.xyz;gl_Position=projectionMatrix*pos;}`,
-    fragmentShader: shader,
+    vertexShader:`varying vec3 N,V; varying float phase;void main(){phase=uv.x;vec4 pos=modelViewMatrix*vec4(position,1.);N=normalMatrix*normal;V=-pos.xyz;gl_Position=projectionMatrix*pos;}`,
+    fragmentShader:shader
   });
-  // Rounded shield rails and recessed face, built from the same outline.
-  const outline = [
-    [0, 1.38],
-    [0.63, 1.12],
-    [1.14, 0.97],
-    [1.22, 0.85],
-    [1.2, 0.16],
-    [1.04, -0.5],
-    [0.64, -1.02],
-    [0, -1.45],
-    [-0.64, -1.02],
-    [-1.04, -0.5],
-    [-1.2, 0.16],
-    [-1.22, 0.85],
-    [-1.14, 0.97],
-    [-0.63, 1.12],
-  ];
-  const border = new T.CatmullRomCurve3(
-    outline.map(([a, b]) => new T.Vector3(a, b, 0.25 * (1 - a * a))),
-    true,
-  );
-  for (const [scale, depth, width] of [
-    [1, -0.24, 0.105],
-    [0.99, 0, 0.15],
-    [0.8, 0.16, 0.055],
-  ]) {
-    const rail = new T.Mesh(
-      new T.TubeGeometry(border, 180, width, 32, true),
-      material,
-    );
-    rail.scale.setScalar(scale);
-    rail.position.z = depth;
-    object.add(rail);
-  }
-  const shape = new T.Shape(
-    border.getPoints(180).map((v) => new T.Vector2(v.x, v.y)),
-  );
-  const face = new T.Mesh(
-    new T.ExtrudeGeometry(shape, {
-      depth: 0.15,
-      bevelThickness: 0.08,
-      bevelSize: 0.05,
-      bevelSegments: 6,
-    }),
-    new T.MeshBasicMaterial({
-      color: 0x031738,
-      transparent: true,
-      opacity: 0.82,
-    }),
-  );
-  face.position.z = -0.23;
-  face.scale.setScalar(0.93);
+  const object=new T.Group();
+  // A convex, double-edged shield. Pull the rim at the crest and tip toward the viewer.
+  const outline=[[0,1.30],[.23,1.22],[.77,1.04],[1.12,.93],[1.17,.64],
+    [1.12,-.10],[.93,-.57],[.52,-1.01],[0,-1.36],[-.52,-1.01],
+    [-.93,-.57],[-1.12,-.10],[-1.17,.64],[-1.12,.93],[-.77,1.04],[-.23,1.22]];
+  const border=new T.CatmullRomCurve3(outline.map(([x,y])=>new T.Vector3(x,y,.26-.28*x*x)),true);
+  const rim=new T.Mesh(new T.TubeGeometry(border,240,.172,36,true),material);
+  const back=new T.Mesh(new T.TubeGeometry(border,200,.081,24,true),material);
+  back.position.z=-.26;
+  object.add(rim,back);
+  const faceGeometry=new T.ShapeGeometry(new T.Shape(
+    border.getPoints(144).map(v=>new T.Vector2(v.x,v.y))));
+  const face=new T.Mesh(faceGeometry,new T.ShaderMaterial({
+    uniforms,side:T.DoubleSide,
+    vertexShader:`varying vec2 point;
+      void main(){point=position.xy;
+      gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:background+`
+      uniform float glass;
+      uniform float beat;
+      varying vec2 point;
+      void main(){
+        vec2 uv=gl_FragCoord.xy/size;
+        vec2 warp=point*vec2(size.y/size.x,1.)*.065;
+        vec3 ink=surface(uv-warp);
+        float strip=abs(point.x+.36*point.y+.55*sin(beat*4.));
+        vec3 reflection=vec3(.26,.4,1.)*(.28+.27*exp(-strip*strip*5.)+.17*abs(point.x));
+        gl_FragColor=vec4(reflection+ink*glass*.34,1.);
+      }`
+  }));
+  face.position.z=-.135;
   object.add(face);
-  const pulse = [
-    [-0.79, 0],
-    [-0.46, 0],
-    [-0.32, 0.15],
-    [-0.18, -0.13],
-    [0, 0.49],
-    [0.17, -0.35],
-    [0.33, 0.06],
-    [0.45, 0],
-    [0.79, 0],
-  ];
-  const signal = new T.MeshBasicMaterial({
-    color: Number(document.body.dataset.signal || 0x9aa4b4),
-  });
-  for (let i = 1; i < pulse.length; i++) {
-    const a = new T.Vector3(...pulse[i - 1], 0.45),
-      b = new T.Vector3(...pulse[i], 0.45);
-    object.add(
-      new T.Mesh(
-        new T.TubeGeometry(new T.LineCurve3(a, b), 1, 0.033, 12),
-        signal,
-      ),
-    );
-    const cap = new T.Mesh(new T.SphereGeometry(0.033, 12, 8), signal);
-    cap.position.copy(b);
-    object.add(cap);
-  }
-  document.addEventListener("readiness", (e) => {
-    signal.color.set(e.detail);
-    schedule();
-  });
+  // The same beat travels along the rim and the service health trace.
+  const wave=[[-1.13,.05],[-.72,.05],[-.56,.05],[-.39,.25],[-.18,-.22],
+    [.05,.61],[.34,-.39],[.55,.05],[.73,.05],[1.13,.05]];
+  const centerline=new T.CatmullRomCurve3(wave.map(([x,y])=>new T.Vector3(x,y,.36-.18*x*x)),
+    false,"catmullrom",.14);
+  const trace=new T.Mesh(new T.TubeGeometry(centerline,200,.063,20),new T.ShaderMaterial({
+    uniforms,vertexShader:material.vertexShader,
+    fragmentShader:`uniform vec3 signalColor; uniform float beat;
+      varying vec3 N,V; varying float phase;
+      void main(){
+        float light=abs(dot(normalize(N),normalize(V)));
+        float pulse=exp(-pow(abs(phase-fract(beat*2.))*13.,2.));
+        vec3 tint=mix(signalColor,vec3(1.),.34+.48*pow(light,5.));
+        gl_FragColor=vec4(tint*(.5+.5*light)+pulse*.48,1.);
+      }`
+  }));
+  object.add(trace);
   scene.add(object);
-  const axes = $("#reset canvas").getContext("2d");
-  function resize() {
-    const ratio = Math.min(devicePixelRatio, 1.55, 1800 / canvas.clientWidth);
-    renderer.setSize(
-      Math.round(canvas.clientWidth * ratio),
-      Math.round(canvas.clientHeight * ratio),
-      false,
-    );
-    camera.aspect = canvas.width / canvas.height;
-    camera.updateProjectionMatrix();
-    uniforms.size.value.set(canvas.width, canvas.height);
-    scene.background?.dispose();
-    scene.background = uniforms.screen.value = backdrop(
-      canvas.width,
-      canvas.height,
-    );
-  }
-  resize();
-  new ResizeObserver(resize).observe(canvas);
-  title.style.clipPath = "inset(100%)";
-  return (progress) => {
-    const t = reduced.matches ? 0 : progress;
-    camera.position.z =
-      ((orion ? 6.95 : 7.12) * Math.max(1, 1.02 / camera.aspect)) /
-      (1 + t * 0.42);
-    object.rotation.set(
-      (orion ? 0.22 : 0.08) + x + py * 0.45 + t * 0.65,
-      -0.26 + y + px * 0.58 + t * 1.45,
-      (orion ? 0.12 : 0) + t * 0.62,
-    );
-    uniforms.glass.value = slider.value / 100;
-    renderer.render(scene, camera);
-    axes.clearRect(0, 0, 164, 164);
-    axes.strokeStyle = "#ffffff77";
-    for (const [i, label] of ["X", "Y", "Z"].entries()) {
-      const a = new T.Vector3()
-        .setComponent(i, 1)
-        .applyQuaternion(object.quaternion);
-      const u = 82 + a.x * 57,
-        v = 82 - a.y * 57;
-      axes.beginPath();
-      axes.moveTo(82 - a.x * 57, 82 + a.y * 57);
-      axes.lineTo(u, v);
-      axes.stroke();
-      axes.fillStyle = ["#ff807e", "#75f7be", "#90afff"][i];
-      axes.beginPath();
-      axes.arc(u, v, 11, 0, 7);
-      axes.fill();
-      axes.fillStyle = "#050819";
-      axes.font = "bold 13px monospace";
-      axes.fillText(label, u - 4, v + 4);
-    }
-  };
-}
-let draw = () => {};
-function update() {
-  const p = clamp(scrollY / Math.max(1, $(".pin").offsetHeight), 0, 3);
-  const enter = clamp((p - 0.36) / 0.58),
-    step = clamp(p - 1, 0, 2);
-  front.style.opacity = 1 - clamp(p * 2);
-  front.style.visibility = p > 0.52 ? "hidden" : "visible";
-  deck.style.visibility = enter ? "visible" : "hidden";
-  deck.style.opacity = enter;
-  canvas.style.opacity = 1 - enter * 0.69;
-  title.style.opacity = 1 - enter;
-  document.querySelectorAll("article").forEach((el, i) => {
-    const d = i - step;
-    el.inert = Math.round(step) !== i;
-    el.style.transform =
-      "translateX(" +
-      d * 112 +
-      "%) rotateY(" +
-      -d * 36 +
-      "deg) translateZ(" +
-      (-Math.abs(d) * 170 - (1 - enter) * 600) +
-      "px)";
-    el.style.opacity = 1 - clamp(Math.abs(d) * 0.52);
+  document.addEventListener("readiness",e=>{
+    uniforms.signalColor.value.set(e.detail).convertLinearToSRGB();
+    request();
   });
-  document
-    .querySelectorAll(".steps a")
-    .forEach((el, i) =>
-      el.setAttribute("aria-current", Math.round(step) === i),
-    );
-  if (scrollY < 3.99 * innerHeight) draw(p);
+  function resize(){
+    renderer.setSize(Math.round(w*ratio),Math.round(h*ratio),false);
+    uniforms.size.value.set(canvas.width,canvas.height);
+    camera.aspect=w/h;
+    camera.updateProjectionMatrix();
+    const textures=backdrop(canvas.width,canvas.height);
+    for(const key of ["wall","letters"]){
+      uniforms[key].value?.dispose();
+      uniforms[key].value=textures[key];
+    }
+  }
+  function draw(p,t,a,b){
+    const u=clamp(p);
+    const reveal=u*u*(3-2*u);
+    uniforms.reveal.value=reveal;
+    uniforms.glass.value=slider.value/100;
+    const distance=6.48*Math.max(1,1.26/camera.aspect);
+    camera.position.z=distance;
+    object.position.x=.145*distance*camera.aspect*reveal;
+    object.position.y=.03+.046*Math.sin(t*1.4);
+    const sweep=Math.sin(p*Math.PI);
+    object.rotation.set(.08+b+Math.sin(t*.6)*.1+sweep*.32,
+      -.34+a+.19*Math.sin(t*.47)+.64*Math.sin(p*1.55)+sweep*.74,
+      -.045+.05*Math.sin(t*.8)+sweep*.12);
+    back.position.z=-.26-.32*Math.abs(sweep);
+    trace.position.z=.23*Math.abs(sweep);
+    object.scale.setScalar(1-.22*reveal+.065*Math.sin(Math.PI*p));
+    uniforms.beat.value=t*.17+p/3;
+    renderer.render(scene,camera);
+  }
+  return {resize,draw};
 }
-function schedule() {
-  if (scrollY > 4.15 * innerHeight) return;
-  if (!pending) {
-    pending = true;
-    requestAnimationFrame(() => {
-      pending = false;
-      update();
-    });
-  }
+let stage;
+if(canvas.getContext("webgl2",{antialias:true})){
+  stage=createWorld();
+  pin.classList.add("webgl");
+  document.fonts.ready.then(resize);
+}else{
+  canvas.hidden=true;
+  $(".glass").hidden=true;
+  $("#reset").hidden=true;
 }
-let pending = false;
-addEventListener("scroll", schedule, { passive: true });
-for (const type of ["pointermove", "pointerleave", "keydown", "input", "click"])
-  $(".pin").addEventListener(type, schedule, true);
-addEventListener("keydown", (e) => {
-  if (
-    e.altKey ||
-    e.metaKey ||
-    e.ctrlKey ||
-    e.target.closest("input,button,canvas") ||
-    scrollY > 3.12 * $(".pin").offsetHeight
-  )
-    return;
-  if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-  const i =
-    Math.round(scrollY / $(".pin").offsetHeight) +
-    (e.key === "ArrowRight" ? 1 : -1);
-  const id = ["top", "story", "score-step", "action", "workspace"][i];
-  if (id) {
-    e.preventDefault();
-    location.hash = id;
-  }
-});
-document.fonts.ready.then(() => {
-  try {
-    draw = createWorld();
-  } catch (err) {
-    console.warn("Static overview", err);
-    reset.hidden = true;
-    slider.parentElement.hidden = true;
-    canvas.hidden = true;
-    canvas.tabIndex = -1;
-  }
-  schedule();
-});
-new ResizeObserver(schedule).observe($(".pin"));
+resize();

@@ -1,0 +1,10 @@
+{
+  "provenance": "archived_measurement",
+  "source_doc": "infra/policies/terraform-plan.yaml",
+  "verified_on": "2026-10-30",
+  "environment": "Offline",
+  "command": "kyverno test infra/policies/tests/",
+  "passed": 9,
+  "failed": 0,
+  "status": "PASS"
+}

@@ -1,0 +1,15 @@
+{
+  "provenance": "archived_measurement",
+  "source_doc": "docs/cicd-gitops.md",
+  "verified_on": "2026-10-30",
+  "environment": "kind 1.36",
+  "cluster": "kind 1.36 (3 zones) + in-cluster Gitea",
+  "command": "python scripts/gitops_local.py",
+  "passed": 9,
+  "failed": 0,
+  "drift_self_heal_seconds": 6,
+  "git_commit_rollout_seconds": 6,
+  "dev_sync_healthy_seconds": 32,
+  "prod_manual_gate_verified": true,
+  "status": "PASS"
+}

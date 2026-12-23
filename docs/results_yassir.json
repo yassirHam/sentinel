@@ -1,0 +1,58 @@
+{
+  "campaigns": [
+    {
+      "campaign": "Infrastructure validation",
+      "date": "2026-10-30",
+      "provenance": "archived_measurement",
+      "scope": "Terraform, Kubernetes, GitOps, image & live Kyverno"
+    },
+    {
+      "campaign": "Application fault recovery",
+      "date": "2026-12-22",
+      "provenance": "recorded_execution",
+      "scope": "FastAPI /readyz 503 + /work 500 -> /recover"
+    },
+    {
+      "campaign": "SentinelOps integration & local validation",
+      "date": "2026-12-23",
+      "provenance": "recorded_execution",
+      "scope": "pytest, ruff, offline Kyverno, Redis Streams, DR, rollout guard"
+    },
+    {
+      "campaign": "GitHub Actions CI",
+      "date": "2026-12-23",
+      "provenance": "recorded_execution",
+      "commit": "e795d575d09826ed538b8b59d33442b769d5f0ca",
+      "scope": "Sentinel #51381482197 / Infrastructure #51381482121"
+    },
+    {
+      "campaign": "Final integrated submission",
+      "date": "Pending",
+      "provenance": "pending",
+      "scope": "Complete repository after final contributor integration"
+    }
+  ],
+  "validation_summary": {
+    "terraform_validate": "8/8 (PASS)",
+    "terraform_tests": "26/26 (PASS)",
+    "terraform_plan_guardrails": "9/9 (PASS)",
+    "trivy_iac_medium_plus": 0,
+    "hadolint_errors": 0,
+    "trivy_image_fixable_high_critical": 0,
+    "syft_spdx_packages": 114,
+    "kyverno_offline_pods": "21/21 (PASS)",
+    "kyverno_helm_chart": "56/56 (PASS)",
+    "kyverno_plaintext_credentials": "5/5 (PASS)",
+    "kyverno_online_cosign": "2/2 (PASS)",
+    "kyverno_live_webhooks": "13/13 (PASS)",
+    "kind_cluster_checks": "16/16 (PASS)",
+    "gitops_checks": "9/9 (PASS)",
+    "gitops_drift_self_heal_s": 6,
+    "pytest_local": "40/40 (PASS)",
+    "fastapi_live_recovery_ms": 121.0,
+    "sentinelops_auto_recovery_s": 37.035,
+    "disaster_restore_s": 0.341,
+    "k8s_rollout_guard": "ROLLED_BACK"
+  },
+  "aws_live_deployment": "Pending active AWS account"
+}

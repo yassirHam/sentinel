@@ -1,0 +1,19 @@
+{
+  "provenance": "archived_measurement",
+  "source_doc": "docs/security.md",
+  "verified_on": "2026-10-30",
+  "environment": "Local Docker",
+  "image_size_mb": 225,
+  "uid": 10001,
+  "hadolint_errors": 0,
+  "trivy_fixable_high_critical_before": 5,
+  "trivy_fixable_high_critical_after": 0,
+  "sbom_format": "SPDX 2.3 (Syft)",
+  "sbom_packages": {
+    "deb": 92,
+    "pypi": 17,
+    "generic": 4,
+    "oci": 1
+  },
+  "status": "PASS"
+}
