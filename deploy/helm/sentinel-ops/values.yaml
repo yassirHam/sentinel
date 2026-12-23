@@ -1,0 +1,17 @@
+# One API writer with a local SQLite ledger. Use PostgreSQL before scaling out.
+image:
+  repository: sentinel-sample-service
+  tag: "amine"
+redisImage:
+  repository: sentinel-redis
+  tag: "7.4.7"
+imagePullPolicy: IfNotPresent
+auth:
+  existingSecret: sentinel-ops-auth
+  key: token
+app:
+  logLevel: INFO
+  faultInjection: false
+storage:
+  size: 1Gi
+  storageClassName: ""

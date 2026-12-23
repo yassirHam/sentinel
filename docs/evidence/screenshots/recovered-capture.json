@@ -1,0 +1,8 @@
+{
+  "phase": "recovered",
+  "captured_at": "2026-12-23T13:28:09.831Z",
+  "grafana_from": "1798031485826",
+  "grafana_to": "1798032385826",
+  "grafana_only": true,
+  "source": "Browser screenshot of local running services"
+}

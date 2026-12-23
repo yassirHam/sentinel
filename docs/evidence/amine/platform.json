@@ -1,0 +1,414 @@
+{
+  "started_at": "2026-12-23T16:02:52.694319+00:00",
+  "context": "kind-sentinel-amine",
+  "checks": {
+    "kubernetes_ready": [
+      {
+        "name": "sentinel-amine-control-plane",
+        "version": "v1.36.4"
+      }
+    ],
+    "live_kyverno_credential_admission": [
+      {
+        "case": "secret-reference",
+        "admitted": true
+      },
+      {
+        "case": "workload-identity",
+        "admitted": true
+      },
+      {
+        "case": "literal-token",
+        "admitted": false
+      },
+      {
+        "case": "literal-cloud",
+        "admitted": false
+      },
+      {
+        "case": "init-cloud",
+        "admitted": false
+      }
+    ],
+    "argocd_initial_sync": {
+      "revision": "2388fcd7bc7bc98575c0753cf34ae402701211f2",
+      "sync": "Synced",
+      "health": "Healthy"
+    },
+    "argocd_self_heal": true,
+    "git_driven_rollout": {
+      "revision": "b4f652cd04d7cefb6e71a8c8cfd5a972f7416cdf"
+    },
+    "gitops_rollback_by_revert": {
+      "failed_revision": "4bc5c86b73c83c0178f73b3d4b2bbd2189b242d0",
+      "recovery_revision": "d533dd9fa8d14ffb3e59caef1cfe49ec57b48769"
+    },
+    "least_privilege_service_account": true,
+    "guarded_rollout_auto_rollback": {
+      "at": "2026-12-23T16:06:44.981430+00:00",
+      "context": "kind-sentinel-amine",
+      "namespace": "sentinel-rollback",
+      "deployment": "guarded",
+      "candidate": "sentinel-sample-service:missing-image-fixture",
+      "original": "sentinel-sample-service:amine",
+      "rollout_failure": "Waiting for deployment \"guarded\" rollout to finish: 1 old replicas are pending termination...\nerror: timed out waiting for the condition\n",
+      "result": "ROLLED_BACK"
+    }
+  },
+  "application": {
+    "apiVersion": "argoproj.io/v1alpha1",
+    "kind": "Application",
+    "metadata": {
+      "annotations": {
+        "argocd.argoproj.io/sync-wave": "2",
+        "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"argoproj.io/v1alpha1\",\"kind\":\"Application\",\"metadata\":{\"annotations\":{\"argocd.argoproj.io/sync-wave\":\"2\"},\"finalizers\":[\"resources-finalizer.argocd.argoproj.io\"],\"name\":\"sentinel-ops\",\"namespace\":\"argocd\"},\"spec\":{\"destination\":{\"namespace\":\"sentinel-ops\",\"server\":\"https://kubernetes.default.svc\"},\"project\":\"sentinel\",\"source\":{\"helm\":{\"parameters\":[{\"name\":\"imagePullPolicy\",\"value\":\"Never\"}],\"releaseName\":\"sentinel-ops\"},\"path\":\"deploy/helm/sentinel-ops\",\"repoURL\":\"http://git.gitops.svc.cluster.local:3000/sentinel/sentinel-orion.git\",\"targetRevision\":\"main\"},\"syncPolicy\":{\"automated\":{\"prune\":true,\"selfHeal\":true},\"managedNamespaceMetadata\":{\"labels\":{\"pod-security.kubernetes.io/enforce\":\"restricted\",\"sentinel.io/env\":\"dev\"}},\"retry\":{\"backoff\":{\"duration\":\"10s\",\"factor\":2,\"maxDuration\":\"3m\"},\"limit\":5},\"syncOptions\":[\"CreateNamespace=true\",\"PruneLast=true\",\"RespectIgnoreDifferences=true\"]}}}\n"
+      },
+      "creationTimestamp": "2026-12-23T16:03:00Z",
+      "finalizers": [
+        "resources-finalizer.argocd.argoproj.io"
+      ],
+      "generation": 61,
+      "name": "sentinel-ops",
+      "namespace": "argocd",
+      "resourceVersion": "6044",
+      "uid": "e49e6c6d-d16c-4df3-8b23-b2e631a58a7d"
+    },
+    "spec": {
+      "destination": {
+        "namespace": "sentinel-ops",
+        "server": "https://kubernetes.default.svc"
+      },
+      "project": "sentinel",
+      "source": {
+        "helm": {
+          "parameters": [
+            {
+              "name": "imagePullPolicy",
+              "value": "Never"
+            }
+          ],
+          "releaseName": "sentinel-ops"
+        },
+        "path": "deploy/helm/sentinel-ops",
+        "repoURL": "http://git.gitops.svc.cluster.local:3000/sentinel/sentinel-orion.git",
+        "targetRevision": "main"
+      },
+      "syncPolicy": {
+        "automated": {
+          "prune": true,
+          "selfHeal": true
+        },
+        "managedNamespaceMetadata": {
+          "labels": {
+            "pod-security.kubernetes.io/enforce": "restricted",
+            "sentinel.io/env": "dev"
+          }
+        },
+        "retry": {
+          "backoff": {
+            "duration": "10s",
+            "factor": 2,
+            "maxDuration": "3m"
+          },
+          "limit": 5
+        },
+        "syncOptions": [
+          "CreateNamespace=true",
+          "PruneLast=true",
+          "RespectIgnoreDifferences=true"
+        ]
+      }
+    },
+    "status": {
+      "conditions": [
+        {
+          "lastTransitionTime": "2026-12-23T16:03:08Z",
+          "message": "Application has 1 orphaned resources",
+          "type": "OrphanedResourceWarning"
+        }
+      ],
+      "controllerNamespace": "argocd",
+      "health": {
+        "lastTransitionTime": "2026-12-23T16:06:30Z",
+        "status": "Healthy"
+      },
+      "history": [
+        {
+          "deployStartedAt": "2026-12-23T16:03:08Z",
+          "deployedAt": "2026-12-23T16:03:12Z",
+          "id": 0,
+          "initiatedBy": {
+            "automated": true
+          },
+          "revision": "2388fcd7bc7bc98575c0753cf34ae402701211f2",
+          "source": {
+            "helm": {
+              "parameters": [
+                {
+                  "name": "imagePullPolicy",
+                  "value": "Never"
+                }
+              ],
+              "releaseName": "sentinel-ops"
+            },
+            "path": "deploy/helm/sentinel-ops",
+            "repoURL": "http://git.gitops.svc.cluster.local:3000/sentinel/sentinel-orion.git",
+            "targetRevision": "main"
+          }
+        },
+        {
+          "deployStartedAt": "2026-12-23T16:05:44Z",
+          "deployedAt": "2026-12-23T16:05:47Z",
+          "id": 1,
+          "initiatedBy": {
+            "automated": true
+          },
+          "revision": "b4f652cd04d7cefb6e71a8c8cfd5a972f7416cdf",
+          "source": {
+            "helm": {
+              "parameters": [
+                {
+                  "name": "imagePullPolicy",
+                  "value": "Never"
+                }
+              ],
+              "releaseName": "sentinel-ops"
+            },
+            "path": "deploy/helm/sentinel-ops",
+            "repoURL": "http://git.gitops.svc.cluster.local:3000/sentinel/sentinel-orion.git",
+            "targetRevision": "main"
+          }
+        },
+        {
+          "deployStartedAt": "2026-12-23T16:06:05Z",
+          "deployedAt": "2026-12-23T16:06:08Z",
+          "id": 2,
+          "initiatedBy": {
+            "automated": true
+          },
+          "revision": "4bc5c86b73c83c0178f73b3d4b2bbd2189b242d0",
+          "source": {
+            "helm": {
+              "parameters": [
+                {
+                  "name": "imagePullPolicy",
+                  "value": "Never"
+                }
+              ],
+              "releaseName": "sentinel-ops"
+            },
+            "path": "deploy/helm/sentinel-ops",
+            "repoURL": "http://git.gitops.svc.cluster.local:3000/sentinel/sentinel-orion.git",
+            "targetRevision": "main"
+          }
+        },
+        {
+          "deployStartedAt": "2026-12-23T16:06:13Z",
+          "deployedAt": "2026-12-23T16:06:16Z",
+          "id": 3,
+          "initiatedBy": {
+            "automated": true
+          },
+          "revision": "d533dd9fa8d14ffb3e59caef1cfe49ec57b48769",
+          "source": {
+            "helm": {
+              "parameters": [
+                {
+                  "name": "imagePullPolicy",
+                  "value": "Never"
+                }
+              ],
+              "releaseName": "sentinel-ops"
+            },
+            "path": "deploy/helm/sentinel-ops",
+            "repoURL": "http://git.gitops.svc.cluster.local:3000/sentinel/sentinel-orion.git",
+            "targetRevision": "main"
+          }
+        }
+      ],
+      "operationState": {
+        "finishedAt": "2026-12-23T16:06:19Z",
+        "message": "successfully synced (all tasks run)",
+        "operation": {
+          "initiatedBy": {
+            "automated": true
+          },
+          "retry": {
+            "backoff": {
+              "duration": "10s",
+              "factor": 2,
+              "maxDuration": "3m"
+            },
+            "limit": 5
+          },
+          "sync": {
+            "autoHealAttemptsCount": 1,
+            "prune": true,
+            "resources": [
+              {
+                "group": "apps",
+                "kind": "Deployment",
+                "name": "sentinel-ops"
+              }
+            ],
+            "revision": "d533dd9fa8d14ffb3e59caef1cfe49ec57b48769",
+            "source": {
+              "helm": {
+                "parameters": [
+                  {
+                    "name": "imagePullPolicy",
+                    "value": "Never"
+                  }
+                ],
+                "releaseName": "sentinel-ops"
+              },
+              "path": "deploy/helm/sentinel-ops",
+              "repoURL": "http://git.gitops.svc.cluster.local:3000/sentinel/sentinel-orion.git",
+              "targetRevision": "main"
+            },
+            "syncOptions": [
+              "CreateNamespace=true",
+              "PruneLast=true",
+              "RespectIgnoreDifferences=true"
+            ]
+          }
+        },
+        "phase": "Succeeded",
+        "startedAt": "2026-12-23T16:06:16Z",
+        "syncResult": {
+          "managedNamespaceMetadata": {
+            "labels": {
+              "pod-security.kubernetes.io/enforce": "restricted",
+              "sentinel.io/env": "dev"
+            }
+          },
+          "resources": [
+            {
+              "group": "",
+              "hookPhase": "Succeeded",
+              "kind": "Namespace",
+              "message": "namespace/sentinel-ops serverside-applied",
+              "name": "sentinel-ops",
+              "namespace": "",
+              "status": "Synced",
+              "syncPhase": "PreSync",
+              "version": "v1"
+            },
+            {
+              "group": "apps",
+              "hookPhase": "Running",
+              "images": [
+                "sentinel-sample-service:amine",
+                "sentinel-redis:7.4.7"
+              ],
+              "kind": "Deployment",
+              "message": "deployment.apps/sentinel-ops unchanged",
+              "name": "sentinel-ops",
+              "namespace": "sentinel-ops",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            }
+          ],
+          "revision": "d533dd9fa8d14ffb3e59caef1cfe49ec57b48769",
+          "source": {
+            "helm": {
+              "parameters": [
+                {
+                  "name": "imagePullPolicy",
+                  "value": "Never"
+                }
+              ],
+              "releaseName": "sentinel-ops"
+            },
+            "path": "deploy/helm/sentinel-ops",
+            "repoURL": "http://git.gitops.svc.cluster.local:3000/sentinel/sentinel-orion.git",
+            "targetRevision": "main"
+          }
+        }
+      },
+      "reconciledAt": "2026-12-23T16:06:19Z",
+      "resourceHealthSource": "appTree",
+      "resources": [
+        {
+          "kind": "PersistentVolumeClaim",
+          "name": "sentinel-ops-ledger",
+          "namespace": "sentinel-ops",
+          "status": "Synced",
+          "version": "v1"
+        },
+        {
+          "kind": "PersistentVolumeClaim",
+          "name": "sentinel-ops-redis",
+          "namespace": "sentinel-ops",
+          "status": "Synced",
+          "version": "v1"
+        },
+        {
+          "kind": "Service",
+          "name": "sentinel-ops",
+          "namespace": "sentinel-ops",
+          "status": "Synced",
+          "version": "v1"
+        },
+        {
+          "kind": "ServiceAccount",
+          "name": "sentinel-ops",
+          "namespace": "sentinel-ops",
+          "status": "Synced",
+          "version": "v1"
+        },
+        {
+          "group": "apps",
+          "kind": "Deployment",
+          "name": "sentinel-ops",
+          "namespace": "sentinel-ops",
+          "status": "Synced",
+          "version": "v1"
+        },
+        {
+          "group": "networking.k8s.io",
+          "kind": "NetworkPolicy",
+          "name": "sentinel-ops",
+          "namespace": "sentinel-ops",
+          "status": "Synced",
+          "version": "v1"
+        }
+      ],
+      "sourceHydrator": {},
+      "sourceType": "Helm",
+      "summary": {
+        "images": [
+          "sentinel-redis:7.4.7",
+          "sentinel-sample-service:amine"
+        ]
+      },
+      "sync": {
+        "comparedTo": {
+          "destination": {
+            "namespace": "sentinel-ops",
+            "server": "https://kubernetes.default.svc"
+          },
+          "source": {
+            "helm": {
+              "parameters": [
+                {
+                  "name": "imagePullPolicy",
+                  "value": "Never"
+                }
+              ],
+              "releaseName": "sentinel-ops"
+            },
+            "path": "deploy/helm/sentinel-ops",
+            "repoURL": "http://git.gitops.svc.cluster.local:3000/sentinel/sentinel-orion.git",
+            "targetRevision": "main"
+          }
+        },
+        "revision": "d533dd9fa8d14ffb3e59caef1cfe49ec57b48769",
+        "status": "Synced"
+      }
+    }
+  },
+  "result": "PASS",
+  "finished_at": "2026-12-23T16:07:01.215954+00:00"
+}

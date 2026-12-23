@@ -8,6 +8,8 @@ venv/
 
 # Env / secrets
 .env
+.secrets/
+*.sqlite3*
 *.local
 
 # OS

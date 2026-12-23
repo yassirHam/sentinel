@@ -23,6 +23,7 @@ import logging
 import os
 import random
 import time
+import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -38,6 +39,7 @@ from prometheus_client import (
 )
 
 from .logging_config import configure_logging, request_logger
+from .ops_api import router as ops_router
 
 SERVICE_NAME = os.getenv("SERVICE_NAME", "sentinel-sample-service")
 VERSION = os.getenv("SERVICE_VERSION", "0.1.0")
@@ -109,11 +111,29 @@ async def lifespan(app: FastAPI):
         extra={"service": SERVICE_NAME, "version": VERSION, "pid": os.getpid()},
     )
     READY.set(0)
-    yield
-    log.info("service_stopping", extra={"service": SERVICE_NAME})
+    app.state.ops = None
+    if os.getenv("ENABLE_CONTROL_API", "false").lower() == "true":
+        from .incident_store import IncidentStore
+        from .sentinelops import OpsRuntime
+
+        token = Path(os.environ["OPS_TOKEN_FILE"]).read_text(encoding="utf-8").strip()
+        if len(token) < 32:
+            raise ValueError("OPS_TOKEN_FILE must contain at least 32 characters")
+        app.state.ops = OpsRuntime(
+            IncidentStore(os.getenv("OPS_DATABASE", "/var/lib/sentinel/incidents.sqlite3")), state, token,
+            os.getenv("REDIS_URL", "redis://redis:6379/0"),
+        )
+        await app.state.ops.start()
+    try:
+        yield
+    finally:
+        if app.state.ops is not None:
+            await app.state.ops.close()
+        log.info("service_stopping", extra={"service": SERVICE_NAME})
 
 
 app = FastAPI(title=SERVICE_NAME, version=VERSION, lifespan=lifespan)
+app.include_router(ops_router)
 
 
 # --------------------------------------------------------------------------- #
@@ -127,6 +147,13 @@ async def telemetry_middleware(request: Request, call_next):
     if raw_path == "/metrics":
         return await call_next(request)
 
+    # Keep correlation IDs in log bodies, never in metric/stream labels.
+    candidate = request.headers.get("X-Request-ID", "")
+    try:
+        request_id = str(uuid.UUID(candidate))
+    except ValueError:
+        request_id = str(uuid.uuid4())
+
     IN_PROGRESS.inc()
     start = time.perf_counter()
     status_code = 500
@@ -134,12 +161,17 @@ async def telemetry_middleware(request: Request, call_next):
     try:
         response = await call_next(request)
         status_code = response.status_code
+        response.headers["X-Request-ID"] = request_id
         return response
     except Exception:  # noqa: BLE001 — convert unexpected errors to 500 + metric
         # status_code stays 500; the error is counted exactly once in `finally`
         # (Sprint-1 counted it twice: here and in the 5xx branch below).
-        log.exception("unhandled_exception", extra={"path": path, "method": method})
-        return JSONResponse(status_code=500, content={"error": "internal_error"})
+        log.exception(
+            "unhandled_exception", extra={"path": path, "method": method, "request_id": request_id}
+        )
+        return JSONResponse(
+            status_code=500, content={"error": "internal_error"}, headers={"X-Request-ID": request_id}
+        )
     finally:
         # Label by route *template*, never the raw URL: a scanner probing
         # thousands of random paths must not create thousands of time series
@@ -160,6 +192,7 @@ async def telemetry_middleware(request: Request, call_next):
                 "route": path,
                 "status": status_code,
                 "latency_ms": round(elapsed * 1000, 2),
+                "request_id": request_id,
             },
         )
 
@@ -167,6 +200,8 @@ async def telemetry_middleware(request: Request, call_next):
 def _route_label(request: Request) -> str:
     if request.scope.get("endpoint") is console_files:
         return "/console/*"
+    if request.scope.get("endpoint") is ops_files:
+        return "/ops/*"
     route = request.scope.get("route")
     template = getattr(route, "path", None)
     return template if template else "<unmatched>"
@@ -200,6 +235,8 @@ async def readyz() -> JSONResponse:
 @app.get("/metrics")
 async def metrics() -> Response:
     """Prometheus scrape endpoint (S1.4)."""
+    # A scrape must reflect current readiness even if nobody called /readyz.
+    READY.set(1 if state.ready else 0)
     return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
 
@@ -281,3 +318,5 @@ if __name__ == "__main__":  # pragma: no cover - manual local run
 
 console_files = StaticFiles(directory=Path(__file__).with_name("console"), html=True)
 app.mount("/console", console_files, name="console")
+ops_files = StaticFiles(directory=Path(__file__).with_name("ops_console"), html=True)
+app.mount("/ops", ops_files, name="ops-console")

@@ -1,4 +1,4 @@
-# Sentinel local platform — Sprint 1
+# Sentinel local observability platform (Amine)
 # Start:  docker compose up -d --build
 # Stop:   docker compose down         (add -v to also remove volumes)
 services:
@@ -12,8 +12,11 @@ services:
       LOG_LEVEL: INFO
       WARMUP_SECONDS: "2"
       ENABLE_FAULT_INJECTION: "true"   # local fault experiment only; off by default
+      LOG_FILE: /var/log/sentinel/service.jsonl
     ports:
-      - "8000:8000"
+      - "127.0.0.1:${SERVICE_PORT:-8000}:8000"
+    volumes:
+      - service_logs:/var/log/sentinel
     read_only: true
     tmpfs:
       - /tmp
@@ -26,13 +29,16 @@ services:
     image: prom/prometheus:v2.54.1
     container_name: sentinel-prometheus
     volumes:
-      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus:/etc/prometheus:ro
+      - prometheus_data:/prometheus
     command:
       - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.retention.time=15d"
     ports:
-      - "9090:9090"
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
     depends_on:
       - service
+      - alertmanager
     restart: unless-stopped
 
   grafana:
@@ -46,10 +52,60 @@ services:
     volumes:
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
       - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
     ports:
-      - "3000:3000"
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
     depends_on:
       - prometheus
+      - loki
+    restart: unless-stopped
+
+  loki:
+    image: grafana/loki:3.7.11
+    command: ["-config.file=/etc/loki/config.yml"]
+    volumes:
+      - ./loki/config.yml:/etc/loki/config.yml:ro
+      - loki_data:/loki
+    ports:
+      - "127.0.0.1:${LOKI_PORT:-3100}:3100"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  alloy:
+    build: ./alloy
+    image: sentinel-alloy:1.23.0
+    # Read only Sentinel's shared log volume; no Docker socket or host logs.
+    user: "10001:10001"
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    volumes:
+      - ./alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - service_logs:/var/log/sentinel:ro
+      - alloy_data:/var/lib/alloy/data
+    ports:
+      - "127.0.0.1:${ALLOY_PORT:-12345}:12345"
+    depends_on:
+      - service
+      - loki
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  alertmanager:
+    image: prom/alertmanager:v0.35.1
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+      - --cluster.listen-address=
+    volumes:
+      - ./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanager_data:/alertmanager
+    ports:
+      - "127.0.0.1:${ALERTMANAGER_PORT:-9093}:9093"
     restart: unless-stopped
 
   # Batch training is opt-in so ordinary service startup stays lightweight.
@@ -71,4 +127,10 @@ services:
       - no-new-privileges:true
 
 volumes:
+  service_logs:
+  prometheus_data:
+  grafana_data:
+  loki_data:
+  alloy_data:
+  alertmanager_data:
   tracking:

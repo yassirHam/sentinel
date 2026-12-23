@@ -1,0 +1,24 @@
+groups:
+  - name: sentinel-control-plane
+    rules:
+      - alert: SentinelBusUnavailable
+        expr: sentinel_bus_up{job="sentinel-service"} == 0
+        for: 30s
+        labels: {severity: warning}
+        annotations:
+          summary: Incident event bus is unavailable
+          description: Intake remains durable in SQLite; restore Redis and watch the outbox drain.
+      - alert: SentinelOutboxBacklog
+        expr: sentinel_outbox_pending{job="sentinel-service"} > 0
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: Incident events are waiting for publication
+          description: Check Redis connectivity, capacity and consumer status before taking action.
+      - alert: SentinelConsumerUnavailable
+        expr: sentinel_ops_worker_up{job="sentinel-service"} == 0
+        for: 30s
+        labels: {severity: warning}
+        annotations:
+          summary: SentinelOps event consumer is stopped
+          description: Check application logs, preserve the ledger and restart the control-plane process.

@@ -28,6 +28,7 @@ configs:
       # Everyone else authenticated: read-only; may trigger a sync of dev only.
       p, role:developer, applications, get, sentinel/*, allow
       p, role:developer, applications, sync, sentinel/sentinel-dev, allow
+      p, role:developer, applications, sync, sentinel/sentinel-ops, allow
       g, sentinel:developers, role:developer
 
 dex:

@@ -1,0 +1,111 @@
+{
+  "at": "2026-12-23T16:14:44.357569+00:00",
+  "checks": [
+    {
+      "command": [
+        "docker",
+        "compose",
+        "config",
+        "--quiet"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "docker",
+        "compose",
+        "exec",
+        "-T",
+        "prometheus",
+        "promtool",
+        "check",
+        "config",
+        "/etc/prometheus/prometheus.yml"
+      ],
+      "exit_code": 0,
+      "stdout": "Checking /etc/prometheus/prometheus.yml\n  SUCCESS: 2 rule files found\n SUCCESS: /etc/prometheus/prometheus.yml is valid prometheus config file syntax\n\nChecking /etc/prometheus/alerts.yml\n  SUCCESS: 5 rules found\n\nChecking /etc/prometheus/ops-alerts.yml\n  SUCCESS: 3 rules found\n\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "docker",
+        "compose",
+        "exec",
+        "-T",
+        "-w",
+        "/etc/prometheus",
+        "prometheus",
+        "promtool",
+        "test",
+        "rules",
+        "alerts.test.yml"
+      ],
+      "exit_code": 0,
+      "stdout": "Unit Testing:  alerts.test.yml\n  SUCCESS\n\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "docker",
+        "compose",
+        "exec",
+        "-T",
+        "loki",
+        "/usr/bin/loki",
+        "-config.file=/etc/loki/config.yml",
+        "-verify-config=true"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "level=info ts=2026-12-23T16:14:41.467588336Z caller=main.go:109 msg=\"config is valid\"\n"
+    },
+    {
+      "command": [
+        "docker",
+        "compose",
+        "exec",
+        "-T",
+        "alloy",
+        "alloy",
+        "validate",
+        "/etc/alloy/config.alloy"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "docker",
+        "compose",
+        "exec",
+        "-T",
+        "alertmanager",
+        "amtool",
+        "check-config",
+        "/etc/alertmanager/alertmanager.yml"
+      ],
+      "exit_code": 0,
+      "stdout": "Checking '/etc/alertmanager/alertmanager.yml'  SUCCESS\nFound:\n - global config\n - route\n - 0 inhibit rules\n - 1 receivers\n - 0 templates\n\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "docker",
+        "compose",
+        "exec",
+        "-T",
+        "alertmanager",
+        "amtool",
+        "check-config",
+        "/etc/alertmanager/sentinelops.yml"
+      ],
+      "exit_code": 0,
+      "stdout": "Checking '/etc/alertmanager/sentinelops.yml'  SUCCESS\nFound:\n - global config\n - route\n - 0 inhibit rules\n - 1 receivers\n - 0 templates\n\n",
+      "stderr": ""
+    }
+  ],
+  "result": "PASS"
+}

@@ -18,6 +18,8 @@ spec:
     - http://git.gitops.svc.cluster.local:3000/sentinel/sentinel-orion.git
   destinations:
     - server: https://kubernetes.default.svc
+      namespace: sentinel-ops
+    - server: https://kubernetes.default.svc
       namespace: sentinel-dev
     - server: https://kubernetes.default.svc
       namespace: sentinel-prod
@@ -49,6 +51,10 @@ spec:
       kind: LimitRange
   orphanedResources:
     warn: true
+    ignore:
+      # Provisioned by the operator; credential values never live in Git.
+      - kind: Secret
+        name: sentinel-ops-auth
   syncWindows:
     # Production changes only during staffed hours (Mon-Fri 08:00-18:00
     # Africa/Casablanca); manual syncs outside the window are refused too.

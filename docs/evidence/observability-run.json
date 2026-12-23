@@ -1,0 +1,229 @@
+{
+  "started_at": "2026-12-23T13:23:34.685216+00:00",
+  "checks": {
+    "targets": [
+      {
+        "metric": {
+          "__name__": "up",
+          "instance": "localhost:9090",
+          "job": "prometheus"
+        },
+        "value": [
+          1798032214.746,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "up",
+          "instance": "service:8000",
+          "job": "sentinel-service"
+        },
+        "value": [
+          1798032214.746,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "up",
+          "instance": "alertmanager:9093",
+          "job": "alertmanager"
+        },
+        "value": [
+          1798032214.746,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "up",
+          "instance": "loki:3100",
+          "job": "loki"
+        },
+        "value": [
+          1798032214.746,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "up",
+          "instance": "alloy:12345",
+          "job": "alloy"
+        },
+        "value": [
+          1798032214.746,
+          "1"
+        ]
+      }
+    ],
+    "alertmanager_received": [
+      {
+        "annotations": {
+          "description": "At least 10 work requests in the last minute; inspect status >= 500 logs in Loki.",
+          "summary": "More than 5% of work requests fail"
+        },
+        "endsAt": "2026-12-23T13:28:43.047Z",
+        "fingerprint": "55179b71921e8f88",
+        "receivers": [
+          {
+            "name": "local-ui"
+          }
+        ],
+        "startsAt": "2026-12-23T13:24:43.047Z",
+        "status": {
+          "inhibitedBy": [],
+          "mutedBy": [],
+          "silencedBy": [],
+          "state": "active"
+        },
+        "updatedAt": "2026-12-23T13:24:48.003Z",
+        "generatorURL": "http://43744b7b1258:9090/graph?g0.expr=%28sum%28rate%28sentinel_requests_total%7Bjob%3D%22sentinel-service%22%2Cpath%3D~%22%2F%7C%2Fwork%22%2Cstatus%3D~%225..%22%7D%5B1m%5D%29%29+%2F+clamp_min%28sum%28rate%28sentinel_requests_total%7Bjob%3D%22sentinel-service%22%2Cpath%3D~%22%2F%7C%2Fwork%22%7D%5B1m%5D%29%29%2C+0.001%29+%3E+0.05%29+and+sum%28increase%28sentinel_requests_total%7Bjob%3D%22sentinel-service%22%2Cpath%3D~%22%2F%7C%2Fwork%22%7D%5B1m%5D%29%29+%3E%3D+10&g0.tab=1",
+        "labels": {
+          "alertname": "SentinelHighErrorRate",
+          "severity": "critical"
+        }
+      },
+      {
+        "annotations": {
+          "description": "Check warm-up, /readyz and recent fault_enabled logs before recovery.",
+          "summary": "Sentinel is alive but not ready"
+        },
+        "endsAt": "2026-12-23T13:28:33.047Z",
+        "fingerprint": "afb0538ff62cec98",
+        "receivers": [
+          {
+            "name": "local-ui"
+          }
+        ],
+        "startsAt": "2026-12-23T13:24:33.047Z",
+        "status": {
+          "inhibitedBy": [],
+          "mutedBy": [],
+          "silencedBy": [],
+          "state": "active"
+        },
+        "updatedAt": "2026-12-23T13:24:37.999Z",
+        "generatorURL": "http://43744b7b1258:9090/graph?g0.expr=sentinel_ready%7Bjob%3D%22sentinel-service%22%7D+%3D%3D+0&g0.tab=1",
+        "labels": {
+          "alertname": "SentinelNotReady",
+          "instance": "service:8000",
+          "job": "sentinel-service",
+          "severity": "warning"
+        }
+      }
+    ],
+    "correlated_logs": [
+      {
+        "ts": "2026-12-23T13:24:08.403492+00:00",
+        "level": "ERROR",
+        "logger": "sentinel.app",
+        "msg": "unhandled_exception",
+        "service_name": "sentinel-sample-service",
+        "path": "/work",
+        "method": "GET",
+        "request_id": "ddff04c2-61d6-477e-ab05-af95d164e4d4",
+        "exc": "Traceback (most recent call last):\n  File \"/srv/app/main.py\", line 143, in telemetry_middleware\n    response = await call_next(request)\n               ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.13/site-packages/starlette/middleware/base.py\", line 179, in call_next\n    raise app_exc from app_exc.__cause__ or app_exc.__context__\n  File \"/opt/venv/lib/python3.13/site-packages/starlette/middleware/base.py\", line 149, in coro\n    await self.app(scope, receive_or_disconnect, send_no_error)\n  File \"/opt/venv/lib/python3.13/site-packages/starlette/middleware/exceptions.py\", line 63, in __call__\n    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)\n  File \"/opt/venv/lib/python3.13/site-packages/starlette/_exception_handler.py\", line 53, in wrapped_app\n    raise exc\n  File \"/opt/venv/lib/python3.13/site-packages/starlette/_exception_handler.py\", line 42, in wrapped_app\n    await app(scope, receive, sender)\n  File \"/opt/venv/lib/python3.13/site-packages/fastapi/middleware/asyncexitstack.py\", line 18, in __call__\n    await self.app(scope, receive, send)\n  File \"/opt/venv/lib/python3.13/site-packages/starlette/routing.py\", line 683, in __call__\n    await self.middleware_stack(scope, receive, send)\n  File \"/opt/venv/lib/python3.13/site-packages/fastapi/routing.py\", line 2811, in app\n    await route.handle(scope, receive, send)\n  File \"/opt/venv/lib/python3.13/site-packages/fastapi/routing.py\", line 1330, in handle\n    await super().handle(scope, receive, send)\n  File \"/opt/venv/lib/python3.13/site-packages/starlette/routing.py\", line 289, in handle\n    await self.app(scope, receive, send)\n  File \"/opt/venv/lib/python3.13/site-packages/fastapi/routing.py\", line 166, in app\n    await wrap_app_handling_exceptions(app, request)(scope, receive, send)\n  File \"/opt/venv/lib/python3.13/site-packages/starlette/_exception_handler.py\", line 53, in wrapped_app\n    raise exc\n  File \"/opt/venv/lib/python3.13/site-packages/starlette/_exception_handler.py\", line 42, in wrapped_app\n    await app(scope, receive, sender)\n  File \"/opt/venv/lib/python3.13/site-packages/fastapi/routing.py\", line 152, in app\n    response = await f(request)\n               ^^^^^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.13/site-packages/fastapi/routing.py\", line 745, in app\n    raw_response = await run_endpoint_function(\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<3 lines>...\n    )\n    ^\n  File \"/opt/venv/lib/python3.13/site-packages/fastapi/routing.py\", line 372, in run_endpoint_function\n    return await dependant.call(**values)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/srv/app/main.py\", line 240, in work\n    _maybe_fail()\n    ~~~~~~~~~~~^^\n  File \"/srv/app/main.py\", line 247, in _maybe_fail\n    raise RuntimeError(\"injected fault (S1.5)\")\nRuntimeError: injected fault (S1.5)"
+      },
+      {
+        "ts": "2026-12-23T13:24:08.421604+00:00",
+        "level": "INFO",
+        "logger": "sentinel.request",
+        "msg": "request",
+        "service_name": "sentinel-sample-service",
+        "method": "GET",
+        "path": "/work",
+        "route": "/work",
+        "status": 500,
+        "latency_ms": 20.69,
+        "request_id": "ddff04c2-61d6-477e-ab05-af95d164e4d4"
+      }
+    ],
+    "correlation_id": "ddff04c2-61d6-477e-ab05-af95d164e4d4",
+    "grafana_queries": [
+      "Ready \u00c2\u00b7 1 = ready:A",
+      "Scrape \u00c2\u00b7 1 = up:A",
+      "Work requests / s:A",
+      "Work errors \u00c2\u00b7 %:A",
+      "Work p95:A",
+      "Firing Sentinel alerts:A",
+      "Work traffic by route:A",
+      "Work 5xx / s:A",
+      "Work latency \u00c2\u00b7 p50 / p95:A",
+      "Work latency \u00c2\u00b7 p50 / p95:B",
+      "Readiness and scrape availability:A",
+      "Readiness and scrape availability:B",
+      "Telemetry targets \u00c2\u00b7 1 = up:A",
+      "Live service logs \u00c2\u00b7 expand a line for request_id, route and status:A",
+      "Fault evidence \u00c2\u00b7 exceptions, 5xx and recovery events:A"
+    ],
+    "ready_after_recovery": [
+      {
+        "metric": {
+          "__name__": "sentinel_ready",
+          "instance": "service:8000",
+          "job": "sentinel-service"
+        },
+        "value": [
+          1798032374.87,
+          "1"
+        ]
+      }
+    ]
+  },
+  "phases": {
+    "baseline": {
+      "http_status_counts": {
+        "200": 68
+      },
+      "error_counter_delta": 0.0
+    },
+    "fault": {
+      "http_status_counts": {
+        "500": 262
+      },
+      "error_counter_delta": 262.0
+    },
+    "recovered": {
+      "http_status_counts": {
+        "200": 40
+      },
+      "error_counter_delta": 0.0
+    }
+  },
+  "baseline_alerts": [],
+  "fault_alerts": [
+    {
+      "labels": {
+        "alertname": "SentinelNotReady",
+        "instance": "service:8000",
+        "job": "sentinel-service",
+        "severity": "warning"
+      },
+      "annotations": {
+        "description": "Check warm-up, /readyz and recent fault_enabled logs before recovery.",
+        "summary": "Sentinel is alive but not ready"
+      },
+      "state": "firing",
+      "activeAt": "2026-12-23T13:24:13.047261544Z",
+      "value": "0e+00"
+    },
+    {
+      "labels": {
+        "alertname": "SentinelHighErrorRate",
+        "severity": "critical"
+      },
+      "annotations": {
+        "description": "At least 10 work requests in the last minute; inspect status >= 500 logs in Loki.",
+        "summary": "More than 5% of work requests fail"
+      },
+      "state": "firing",
+      "activeAt": "2026-12-23T13:24:13.047261544Z",
+      "value": "1e+00"
+    }
+  ],
+  "recovery_alerts": [],
+  "result": "PASS",
+  "finished_at": "2026-12-23T13:26:33.199852+00:00"
+}

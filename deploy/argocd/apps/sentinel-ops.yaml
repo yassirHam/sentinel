@@ -1,0 +1,30 @@
+# Amine's GitOps rotation: isolated incident control plane, no cluster API token.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: sentinel-ops
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+  finalizers: [resources-finalizer.argocd.argoproj.io]
+spec:
+  project: sentinel
+  source:
+    repoURL: https://github.com/yassirHam/sentinel.git
+    targetRevision: main
+    path: deploy/helm/sentinel-ops
+    helm:
+      releaseName: sentinel-ops
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: sentinel-ops
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    syncOptions: [CreateNamespace=true, PruneLast=true, RespectIgnoreDifferences=true]
+    managedNamespaceMetadata:
+      labels:
+        sentinel.io/env: dev
+        pod-security.kubernetes.io/enforce: restricted
+    retry:
+      limit: 5
+      backoff: {duration: 10s, factor: 2, maxDuration: 3m}

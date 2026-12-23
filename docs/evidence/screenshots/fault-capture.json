@@ -1,0 +1,8 @@
+{
+  "phase": "fault",
+  "captured_at": "2026-12-23T13:27:58.952Z",
+  "grafana_from": "1798031419390",
+  "grafana_to": "1798032319390",
+  "grafana_only": true,
+  "source": "Browser screenshot of local running services"
+}

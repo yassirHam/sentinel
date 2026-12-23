@@ -44,7 +44,7 @@ def main() -> int:
     args = ap.parse_args()
     render("dev", [])
     render("prod", ["--set", f"image.repository={PROD_IMAGE}", "--set", f"image.digest={PROD_DIGEST}"])
-    suites = [TESTS / "pods", TESTS / "chart"]
+    suites = [TESTS / "pods", TESTS / "chart", TESTS / "credentials"]
     if args.signatures:
         suites.append(TESTS / "signatures")
     rc = 0

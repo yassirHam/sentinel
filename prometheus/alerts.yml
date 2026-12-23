@@ -1,0 +1,48 @@
+groups:
+  - name: sentinel-service
+    rules:
+      - alert: SentinelTargetDown
+        expr: up{job="sentinel-service"} == 0 or absent(up{job="sentinel-service"})
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: Sentinel cannot be scraped
+          description: Check the container, /healthz and the scrape target. Follow docs/observability.md.
+      - alert: SentinelNotReady
+        expr: sentinel_ready{job="sentinel-service"} == 0
+        for: 20s
+        labels:
+          severity: warning
+        annotations:
+          summary: Sentinel is alive but not ready
+          description: Check warm-up, /readyz and recent fault_enabled logs before recovery.
+      - alert: SentinelHighErrorRate
+        expr: |
+          (sum(rate(sentinel_requests_total{job="sentinel-service",path=~"/|/work",status=~"5.."}[1m]))
+          / clamp_min(sum(rate(sentinel_requests_total{job="sentinel-service",path=~"/|/work"}[1m])), 0.001) > 0.05)
+          and sum(increase(sentinel_requests_total{job="sentinel-service",path=~"/|/work"}[1m])) >= 10
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: More than 5% of work requests fail
+          description: At least 10 work requests in the last minute; inspect status >= 500 logs in Loki.
+      - alert: SentinelHighLatency
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(sentinel_request_latency_seconds_bucket{job="sentinel-service",path=~"/|/work"}[1m]))) > 0.5
+          and sum(increase(sentinel_request_latency_seconds_count{job="sentinel-service",path=~"/|/work"}[1m])) >= 10
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: Sentinel work p95 exceeds 500 ms
+          description: Inspect work latency and saturation; probes are excluded from the percentile.
+      - alert: SentinelTelemetryDown
+        expr: up{job=~"loki|alloy|alertmanager"} == 0
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: A telemetry component cannot be scraped
+          description: Check the failing target and its container logs; application metrics may still work.

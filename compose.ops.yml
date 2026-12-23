@@ -1,0 +1,45 @@
+# Opt-in control plane. First run: python scripts/setup_ops.py
+# docker compose -f docker-compose.yml -f compose.ops.yml up -d --build
+services:
+  service:
+    environment:
+      ENABLE_CONTROL_API: "true"
+      OPS_DATABASE: /var/lib/sentinel/incidents.sqlite3
+      OPS_TOKEN_FILE: /run/secrets/sentinel_ops_token
+      REDIS_URL: redis://redis:6379/0
+    secrets:
+      - sentinel_ops_token
+    volumes:
+      - incident_data:/var/lib/sentinel
+    depends_on:
+      - redis
+  alertmanager:
+    command:
+      - --config.file=/etc/alertmanager/sentinelops.yml
+      - --storage.path=/alertmanager
+      - --cluster.listen-address=
+    volumes:
+      - ./alertmanager:/etc/alertmanager:ro
+    secrets:
+      - sentinel_ops_token
+  redis:
+    image: redis:7.4.7-alpine
+    user: redis
+    command: [redis-server, --appendonly, "yes", --appendfsync, everysec, --maxmemory, 128mb,
+              --maxmemory-policy, noeviction]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 2s
+      retries: 6
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+secrets:
+  sentinel_ops_token:
+    file: ./.secrets/sentinel_ops_token
+volumes:
+  incident_data:
+  redis_data:

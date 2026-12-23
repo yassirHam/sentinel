@@ -49,6 +49,8 @@ RUN apt-get update \
 COPY --from=build /opt/venv /opt/venv
 WORKDIR /srv
 COPY --chown=root:root app ./app
+RUN mkdir -p /var/log/sentinel /var/lib/sentinel \
+ && chown 10001:10001 /var/log/sentinel /var/lib/sentinel
 
 USER 10001:10001
 EXPOSE 8000

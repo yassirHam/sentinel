@@ -1,0 +1,39 @@
+logging {
+  level = "info"
+}
+
+local.file_match "sentinel" {
+  path_targets = [{
+    __path__     = "/var/log/sentinel/*.jsonl",
+    service_name = "sentinel-sample-service",
+    environment  = "local",
+  }]
+  sync_period = "5s"
+}
+
+loki.source.file "sentinel" {
+  targets    = local.file_match.sentinel.targets
+  forward_to = [loki.process.sentinel.receiver]
+}
+
+loki.process "sentinel" {
+  stage.json {
+    expressions = { level = "level", ts = "ts" }
+  }
+  stage.timestamp {
+    source = "ts"
+    format = "RFC3339Nano"
+  }
+  // Only bounded fields become labels. Parse request_id/path/status with
+  // LogQL's | json at query time to keep stream cardinality under control.
+  stage.labels {
+    values = { level = "" }
+  }
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

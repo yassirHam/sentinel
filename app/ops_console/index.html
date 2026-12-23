@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SentinelOps | Incident control</title><link rel="stylesheet" href="style.css"></head>
+<body><header><a href="/console/">SENTINEL</a><span>OPERATIONS / AMINE ESSAOUIQUI</span><a href="http://127.0.0.1:3000/d/sentinel-ops">Grafana ↗</a></header>
+<main><p class="eyebrow">BACKEND · EVENT BUS · SENTINELOPS</p><h1>Every incident.<br>Every decision.</h1><p class="intro">Follow detection, event delivery and verified recovery in one place.</p>
+<form id="connect"><label for="token">Control API token</label><div class="connection"><input id="token" type="password" autocomplete="off" required placeholder="Token from your local secrets file"><button>Connect</button></div><p class="hint">The token stays in this tab's memory. Automatic recovery is limited to the local fault experiment.</p></form>
+<p id="message" role="status">Connect to load the incident ledger.</p>
+<section class="stats" aria-label="Platform state"><article><span>Event bus</span><strong id="bus">—</strong></article><article><span>Outbox pending</span><strong id="pending">—</strong></article><article><span>Incidents</span><strong id="incidents">—</strong></article><article><span>Verified recoveries</span><strong id="recoveries">—</strong></article></section>
+<section class="controls"><div><h2>Response policy</h2><p>Observe records decisions. Automatic permits only the allowlisted local recovery.</p></div><select id="mode" aria-label="Response mode"><option value="observe">Observe</option><option value="automatic">Automatic</option></select><button id="save-mode" type="button">Apply mode</button></section>
+<div class="section-heading"><h2>Incident ledger</h2><button id="refresh" type="button">Refresh</button></div><div class="table-wrap"><table><thead><tr><th>Incident</th><th>Severity</th><th>Status</th><th>Source</th><th>Recorded</th></tr></thead><tbody id="incident-rows"></tbody></table></div>
+<h2>Remediation audit</h2><div class="table-wrap"><table><thead><tr><th>Action</th><th>Result</th><th>Decision / verification</th><th>Incident</th></tr></thead><tbody id="action-rows"></tbody></table></div>
+<h2>Event outbox</h2><div class="table-wrap"><table><thead><tr><th>Event</th><th>Redis delivery</th><th>Event ID</th></tr></thead><tbody id="event-rows"></tbody></table></div>
+<footer>Durable ledger · Redis Streams · Guarded remediation · Full audit trail</footer></main><script src="app.js"></script></body></html>

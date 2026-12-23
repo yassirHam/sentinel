@@ -1,0 +1,108 @@
+{
+  "started_at": "2026-12-23T16:03:28.695417+00:00",
+  "checks": {
+    "unauthorized_control_requests_rejected": true,
+    "idempotent_intake_and_observation": {
+      "incident_id": "694c9a63-ff46-4b66-b434-d9468c300bf6"
+    },
+    "broker_outage_retains_events_and_service_health": {
+      "queued_incidents": [
+        "bc407e33-51ad-461e-b99e-6de7597a68b8",
+        "f4e3382b-3688-4b7a-9f0c-afc0e3592c60",
+        "034c14a2-a9c0-4d51-9f0a-996f173a865f"
+      ]
+    },
+    "outbox_replayed_after_broker_recovery": true,
+    "independent_consumer_receives_self_contained_events": {
+      "specversion": "1.0"
+    },
+    "consumer_crash_reclaim_is_idempotent": {
+      "stream_id": "1798041819225-0",
+      "actions": 1
+    },
+    "poison_event_dead_lettered": {
+      "event_id": "79c2b694-c41c-4f0a-9013-899d7d81d7d5",
+      "attempts": 3
+    },
+    "real_alertmanager_to_bus_to_verified_recovery": {
+      "action": {
+        "id": "8032a748-7822-4403-852b-f94f347e4dae",
+        "incident_id": "16449a4a-5a92-4a6b-aeff-c0aeaed44402",
+        "event_id": "24b20890-5458-4ebb-aaa0-10922ee4994c",
+        "action": "recover_local_fault",
+        "status": "succeeded",
+        "detail": {
+          "snapshot": {
+            "fault_rate": 1.0,
+            "forced_unready": true
+          },
+          "verified_at": 1798041873.4758067
+        },
+        "created_at": 1798041873.4302444,
+        "updated_at": 1798041873.475809
+      },
+      "incident": {
+        "id": "16449a4a-5a92-4a6b-aeff-c0aeaed44402",
+        "dedupe_key": "alert:afb0538ff62cec98:2026-12-23T16:04:23.047Z",
+        "title": "SentinelNotReady",
+        "severity": "warning",
+        "source": "alertmanager",
+        "status": "resolved",
+        "labels": {
+          "alertname": "SentinelNotReady",
+          "instance": "service:8000",
+          "job": "sentinel-service",
+          "severity": "warning"
+        },
+        "created_at": 1798041873.0234888,
+        "updated_at": 1798041873.4657938
+      },
+      "http_counts": {
+        "500": 155,
+        "200": 1
+      },
+      "detection_and_recovery_seconds": 37.035
+    },
+    "automatic_action_target_guard": true,
+    "concurrent_load": {
+      "requests": 60,
+      "concurrency": 12,
+      "http_200": 60,
+      "p50_seconds": 0.0564,
+      "p95_seconds": 0.072
+    },
+    "online_backup_and_isolated_disaster_restore": {
+      "integrity": "ok",
+      "incidents": 27,
+      "events": 38,
+      "restore_seconds": 0.341
+    },
+    "service_and_broker_restart_preserves_ledger": {
+      "recovery_seconds": 3.776
+    },
+    "real_browser_screenshots": true
+  },
+  "final_status": {
+    "mode": "observe",
+    "bus_up": true,
+    "last_error": null,
+    "consumer": "api-8c52c6c6-7a90-4006-905e-e3155069bbe2",
+    "incidents": {
+      "open": 20,
+      "resolved": 7
+    },
+    "actions": {
+      "denied": 4,
+      "dry_run": 23,
+      "succeeded": 4
+    },
+    "outbox_pending": 0,
+    "deliveries": {
+      "dead": 4,
+      "done": 38
+    },
+    "worker_running": true
+  },
+  "result": "PASS",
+  "finished_at": "2026-12-23T16:04:58.424365+00:00"
+}

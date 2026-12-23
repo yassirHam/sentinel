@@ -1,0 +1,41 @@
+{
+  "result": "PASS",
+  "restarted_services": [
+    "prometheus",
+    "loki",
+    "alloy"
+  ],
+  "historical_query_time": 1798032400.1047978,
+  "prometheus_samples": [
+    {
+      "metric": {
+        "__name__": "sentinel_requests_total",
+        "instance": "service:8000",
+        "job": "sentinel-service",
+        "method": "GET",
+        "path": "/work",
+        "status": "200"
+      },
+      "value": [
+        1798032400.105,
+        "362"
+      ]
+    },
+    {
+      "metric": {
+        "__name__": "sentinel_requests_total",
+        "instance": "service:8000",
+        "job": "sentinel-service",
+        "method": "GET",
+        "path": "/work",
+        "status": "500"
+      },
+      "value": [
+        1798032400.105,
+        "525"
+      ]
+    }
+  ],
+  "correlation_id": "ddff04c2-61d6-477e-ab05-af95d164e4d4",
+  "loki_streams": 2
+}

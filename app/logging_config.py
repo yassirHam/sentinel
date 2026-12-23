@@ -10,8 +10,10 @@ from __future__ import annotations
 import datetime as _dt
 import json
 import logging
+import logging.handlers
 import os
 import sys
+from pathlib import Path
 
 # Standard LogRecord attributes we do NOT want to duplicate into the JSON body;
 # anything else passed via extra={...} is treated as a structured field.
@@ -32,6 +34,7 @@ class JsonFormatter(logging.Formatter):
             "level": record.levelname,
             "logger": record.name,
             "msg": record.getMessage(),
+            "service_name": os.getenv("SERVICE_NAME", "sentinel-sample-service"),
         }
         for key, value in record.__dict__.items():
             if key not in _RESERVED and not key.startswith("_"):
@@ -47,9 +50,21 @@ def configure_logging() -> None:
     handler.setFormatter(JsonFormatter())
 
     root = logging.getLogger()
+    for previous in root.handlers[:]:
+        previous.close()
     root.handlers.clear()
     root.addHandler(handler)
     root.setLevel(level)
+
+    # Optional shared-volume output for Alloy. stdout remains available to
+    # Docker/Kubernetes; ordinary deployments need no writable log directory.
+    if log_file := os.getenv("LOG_FILE"):
+        Path(log_file).parent.mkdir(parents=True, exist_ok=True)
+        file_handler = logging.handlers.RotatingFileHandler(
+            log_file, maxBytes=5 * 1024 * 1024, backupCount=3, encoding="utf-8"
+        )
+        file_handler.setFormatter(JsonFormatter())
+        root.addHandler(file_handler)
 
     # Quiet uvicorn's default access logger; our middleware logs requests.
     logging.getLogger("uvicorn.access").handlers.clear()

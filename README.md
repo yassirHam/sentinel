@@ -48,6 +48,23 @@ CI lives at the repository root: `.github/workflows/sentinel-ci.yml`,
 
 ## Quick start
 
+Amine's complete backend, Redis event bus, SentinelOps, rotation and recovery
+delivery: [runbook](docs/amine_backend_sentinelops.md),
+[full report](docs/amine_full_report.md), [PDF](docs/amine_full_report.pdf).
+Start with `python scripts/setup_ops.py`, then
+`docker compose -f docker-compose.yml -f compose.ops.yml up -d --build`.
+Open `/ops/` on the service for the authenticated incident console.
+
+Amine's observability delivery (Prometheus, Grafana, Loki, Alloy and
+Alertmanager): [runbook](docs/observability.md),
+[report with screenshots](docs/amine_observability_report.md),
+[PDF report](docs/amine_observability_report.pdf). Start with
+`docker compose up -d --build`, then open
+[the observability dashboard](http://127.0.0.1:3000/d/sentinel-observability).
+Run `python scripts/observability_test.py` for the full fault/recovery test.
+If port 8000 is occupied, set `SERVICE_PORT=18000` in `.env` and pass
+`--service http://127.0.0.1:18000` to that test.
+
 ```bash
 # 0. tools (terraform, helm, kind, trivy, cosign, kyverno, ...) into .tools/bin
 python tools/tools.py install

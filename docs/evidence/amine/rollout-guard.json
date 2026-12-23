@@ -1,0 +1,10 @@
+{
+  "at": "2026-12-23T16:06:44.981430+00:00",
+  "context": "kind-sentinel-amine",
+  "namespace": "sentinel-rollback",
+  "deployment": "guarded",
+  "candidate": "sentinel-sample-service:missing-image-fixture",
+  "original": "sentinel-sample-service:amine",
+  "rollout_failure": "Waiting for deployment \"guarded\" rollout to finish: 1 old replicas are pending termination...\nerror: timed out waiting for the condition\n",
+  "result": "ROLLED_BACK"
+}

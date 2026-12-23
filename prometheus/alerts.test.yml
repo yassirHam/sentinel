@@ -1,0 +1,169 @@
+rule_files:
+  - alerts.yml
+  - ops-alerts.yml
+evaluation_interval: 5s
+tests:
+  - name: stopped consumer is detected after the hold
+    interval: 5s
+    input_series:
+      - series: 'sentinel_ops_worker_up{job="sentinel-service"}'
+        values: '0x10'
+    alert_rule_test:
+      - eval_time: 35s
+        alertname: SentinelConsumerUnavailable
+        exp_alerts:
+          - exp_labels:
+              job: sentinel-service
+              severity: warning
+            exp_annotations:
+              summary: SentinelOps event consumer is stopped
+              description: Check application logs, preserve the ledger and restart the control-plane process.
+  - name: bus outage alert fires and clears after recovery
+    interval: 5s
+    input_series:
+      - series: 'sentinel_bus_up{job="sentinel-service",instance="service:8000"}'
+        values: '0x8 1x8'
+    alert_rule_test:
+      - eval_time: 35s
+        alertname: SentinelBusUnavailable
+        exp_alerts:
+          - exp_labels:
+              job: sentinel-service
+              instance: service:8000
+              severity: warning
+            exp_annotations:
+              summary: Incident event bus is unavailable
+              description: Intake remains durable in SQLite; restore Redis and watch the outbox drain.
+      - eval_time: 50s
+        alertname: SentinelBusUnavailable
+        exp_alerts: []
+  - name: short publication delay does not page
+    interval: 5s
+    input_series:
+      - series: 'sentinel_outbox_pending{job="sentinel-service"}'
+        values: '4x6 0x20'
+    alert_rule_test:
+      - eval_time: 90s
+        alertname: SentinelOutboxBacklog
+        exp_alerts: []
+  - name: readiness fires after hold and clears after recovery
+    interval: 5s
+    input_series:
+      - series: 'sentinel_ready{job="sentinel-service",instance="service:8000"}'
+        values: '1 0x6 1x6'
+    alert_rule_test:
+      - eval_time: 20s
+        alertname: SentinelNotReady
+        exp_alerts: []
+      - eval_time: 30s
+        alertname: SentinelNotReady
+        exp_alerts:
+          - exp_labels:
+              job: sentinel-service
+              instance: service:8000
+              severity: warning
+            exp_annotations:
+              summary: Sentinel is alive but not ready
+              description: Check warm-up, /readyz and recent fault_enabled logs before recovery.
+      - eval_time: 40s
+        alertname: SentinelNotReady
+        exp_alerts: []
+  - name: work errors fire despite healthy probe traffic
+    interval: 5s
+    input_series:
+      - series: 'sentinel_requests_total{job="sentinel-service",path="/work",status="500"}'
+        values: '0+5x24'
+      - series: 'sentinel_requests_total{job="sentinel-service",path="/healthz",status="200"}'
+        values: '0+500x24'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: SentinelHighErrorRate
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+            exp_annotations:
+              summary: More than 5% of work requests fail
+              description: At least 10 work requests in the last minute; inspect status >= 500 logs in Loki.
+  - name: low traffic does not page
+    interval: 5s
+    input_series:
+      - series: 'sentinel_requests_total{job="sentinel-service",path="/work",status="500"}'
+        values: '0+0.1x24'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: SentinelHighErrorRate
+        exp_alerts: []
+  - name: target outage and recovery
+    interval: 5s
+    input_series:
+      - series: 'up{job="sentinel-service",instance="service:8000"}'
+        values: '0x8 1x8'
+    alert_rule_test:
+      - eval_time: 35s
+        alertname: SentinelTargetDown
+        exp_alerts:
+          - exp_labels:
+              job: sentinel-service
+              instance: service:8000
+              severity: critical
+            exp_annotations:
+              summary: Sentinel cannot be scraped
+              description: Check the container, /healthz and the scrape target. Follow docs/observability.md.
+      - eval_time: 50s
+        alertname: SentinelTargetDown
+        exp_alerts: []
+  - name: latency alert uses work histogram and respects hold time
+    interval: 5s
+    input_series:
+      - series: 'sentinel_request_latency_seconds_bucket{job="sentinel-service",path="/work",le="0.5"}'
+        values: '0x36'
+      - series: 'sentinel_request_latency_seconds_bucket{job="sentinel-service",path="/work",le="1"}'
+        values: '0+5x36'
+      - series: 'sentinel_request_latency_seconds_bucket{job="sentinel-service",path="/work",le="+Inf"}'
+        values: '0+5x36'
+      - series: 'sentinel_request_latency_seconds_count{job="sentinel-service",path="/work"}'
+        values: '0+5x36'
+    alert_rule_test:
+      - eval_time: 30s
+        alertname: SentinelHighLatency
+        exp_alerts: []
+      - eval_time: 90s
+        alertname: SentinelHighLatency
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: Sentinel work p95 exceeds 500 ms
+              description: Inspect work latency and saturation; probes are excluded from the percentile.
+  - name: collector outage fires independently of service
+    interval: 5s
+    input_series:
+      - series: 'up{job="alloy",instance="alloy:12345"}'
+        values: '0x8 1x8'
+    alert_rule_test:
+      - eval_time: 35s
+        alertname: SentinelTelemetryDown
+        exp_alerts:
+          - exp_labels:
+              job: alloy
+              instance: alloy:12345
+              severity: warning
+            exp_annotations:
+              summary: A telemetry component cannot be scraped
+              description: Check the failing target and its container logs; application metrics may still work.
+      - eval_time: 50s
+        alertname: SentinelTelemetryDown
+        exp_alerts: []
+  - name: disappearing service target also fires
+    interval: 5s
+    input_series: []
+    alert_rule_test:
+      - eval_time: 35s
+        alertname: SentinelTargetDown
+        exp_alerts:
+          - exp_labels:
+              job: sentinel-service
+              severity: critical
+            exp_annotations:
+              summary: Sentinel cannot be scraped
+              description: Check the container, /healthz and the scrape target. Follow docs/observability.md.

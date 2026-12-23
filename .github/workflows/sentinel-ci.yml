@@ -27,6 +27,30 @@ jobs:
           helm lint deploy/helm/sentinel-service
           helm template sentinel deploy/helm/sentinel-service | kubeconform -strict -summary -kubernetes-version 1.36.0
           python scripts/policy_tests.py
+  observability:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: docker compose up -d --build
+      - run: |
+          python3 scripts/check_observability.py
+          python3 scripts/observability_test.py
+      - name: Incident bus, SentinelOps, chaos and disaster recovery
+        run: |
+          python3 scripts/setup_ops.py
+          docker compose -f docker-compose.yml -f compose.ops.yml up -d --build
+          python3 scripts/check_observability.py --ops
+          python3 scripts/ops_integration.py
+      - if: always()
+        run: |
+          docker compose logs --no-color > /tmp/sentinel-observability.log
+          cat /tmp/sentinel-observability.log
+          docker compose -f docker-compose.yml -f compose.ops.yml down
   evaluation:
     runs-on: ubuntu-24.04
     permissions:
