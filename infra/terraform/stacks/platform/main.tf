@@ -92,3 +92,17 @@ module "metadata_db" {
   deletion_protection     = var.db_deletion_protection
   final_snapshot          = var.db_deletion_protection
 }
+
+# --------------------------------------------------------------------------- #
+# FinOps guardrails: monthly AWS budget + Cost Explorer anomaly detection     #
+# (Jalal Grini — Terraform rotation)                                          #
+# --------------------------------------------------------------------------- #
+module "finops_budgets" {
+  source = "../../modules/finops-budgets"
+
+  name                     = local.name
+  monthly_budget_limit_usd = var.monthly_budget_usd
+  kms_key_arn              = aws_kms_key.data.arn
+  cost_center_tag          = local.tags.CostCenter
+  tags                     = local.tags
+}

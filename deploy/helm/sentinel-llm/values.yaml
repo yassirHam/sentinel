@@ -1,0 +1,42 @@
+replicaCount: 1
+
+image:
+  repository: vllm/vllm-openai
+  tag: v0.8.5
+  pullPolicy: IfNotPresent
+
+model:
+  name: Qwen/Qwen2.5-7B-Instruct
+  quantization: awq
+  maxModelLen: 8192
+  gpuMemoryUtilization: "0.88"
+  dtype: auto
+
+service:
+  port: 8000
+
+gpu:
+  enabled: true
+  count: 1
+  nodePool: gpu
+
+resources:
+  requests:
+    cpu: "2"
+    memory: 8Gi
+    nvidia.com/gpu: "1"
+  limits:
+    cpu: "4"
+    memory: 16Gi
+    nvidia.com/gpu: "1"
+
+pdb:
+  enabled: true
+  minAvailable: 1
+
+networkPolicy:
+  enabled: true
+
+serviceMonitor:
+  enabled: false
+  interval: 15s

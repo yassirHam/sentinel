@@ -1,0 +1,11 @@
+# Dev overlay: scale-to-zero by default (FinOps guardrail) with quantized 1.5B fallback
+replicaCount: 0
+
+model:
+  name: Qwen/Qwen2.5-1.5B-Instruct-AWQ
+  quantization: awq
+  maxModelLen: 4096
+  gpuMemoryUtilization: "0.80"
+
+pdb:
+  enabled: false

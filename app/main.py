@@ -39,6 +39,8 @@ from prometheus_client import (
 )
 
 from .logging_config import configure_logging, request_logger
+from .ml_api import MLRuntime
+from .ml_api import router as ml_router
 from .ops_api import router as ops_router
 
 SERVICE_NAME = os.getenv("SERVICE_NAME", "sentinel-sample-service")
@@ -112,6 +114,7 @@ async def lifespan(app: FastAPI):
     )
     READY.set(0)
     app.state.ops = None
+    app.state.ml = MLRuntime()
     if os.getenv("ENABLE_CONTROL_API", "false").lower() == "true":
         from .incident_store import IncidentStore
         from .sentinelops import OpsRuntime
@@ -124,9 +127,12 @@ async def lifespan(app: FastAPI):
             os.getenv("REDIS_URL", "redis://redis:6379/0"),
         )
         await app.state.ops.start()
+        if os.getenv("ENABLE_MLOPS_CONSUMER", "true").lower() == "true":
+            await app.state.ml.consumer.start()
     try:
         yield
     finally:
+        await app.state.ml.consumer.close()
         if app.state.ops is not None:
             await app.state.ops.close()
         log.info("service_stopping", extra={"service": SERVICE_NAME})
@@ -134,6 +140,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title=SERVICE_NAME, version=VERSION, lifespan=lifespan)
 app.include_router(ops_router)
+app.include_router(ml_router)
 
 
 # --------------------------------------------------------------------------- #
@@ -202,6 +209,8 @@ def _route_label(request: Request) -> str:
         return "/console/*"
     if request.scope.get("endpoint") is ops_files:
         return "/ops/*"
+    if request.scope.get("endpoint") is ml_files:
+        return "/ml/*"
     route = request.scope.get("route")
     template = getattr(route, "path", None)
     return template if template else "<unmatched>"
@@ -320,3 +329,5 @@ console_files = StaticFiles(directory=Path(__file__).with_name("console"), html=
 app.mount("/console", console_files, name="console")
 ops_files = StaticFiles(directory=Path(__file__).with_name("ops_console"), html=True)
 app.mount("/ops", ops_files, name="ops-console")
+ml_files = StaticFiles(directory=Path(__file__).with_name("ml_console"), html=True)
+app.mount("/ml", ml_files, name="ml-console")

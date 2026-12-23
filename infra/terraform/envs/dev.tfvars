@@ -37,3 +37,4 @@ db_instance_class        = "db.t4g.micro"
 db_multi_az              = false
 db_backup_retention_days = 7
 db_deletion_protection   = false # throw-away env: accepted risk, see docs/security.md
+monthly_budget_usd       = 500

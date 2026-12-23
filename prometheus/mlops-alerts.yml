@@ -1,0 +1,52 @@
+groups:
+  - name: sentinel-mlops-llmops-finops
+    rules:
+      - alert: SentinelModelDriftCritical
+        expr: sentinel_ml_drift_psi >= 0.25 or sentinel_ml_drift_detected == 1
+        for: 30s
+        labels:
+          severity: critical
+          domain: mlops
+        annotations:
+          summary: Critical statistical model drift detected
+          description: Feature PSI >= 0.25 or drift detector flagged critical degradation; inspect MLflow registry and trigger rollback/retrain.
+
+      - alert: SentinelGPUKVCacheSaturated
+        expr: sentinel_llm_kv_cache_usage_ratio >= 0.85
+        for: 20s
+        labels:
+          severity: critical
+          domain: llmops
+        annotations:
+          summary: vLLM GPU KV-cache utilization exceeds 85%
+          description: Automatic AWQ-INT4 fallback routing is engaged; consider scaling GPU replicas or enabling prompt caching.
+
+      - alert: SentinelGPUIdleWaste
+        expr: sentinel_gpu_replicas > 0 and sentinel_gpu_utilization_ratio < 0.15
+        for: 5m
+        labels:
+          severity: warning
+          domain: finops
+        annotations:
+          summary: Allocated GPU pool is idle (<15% utilization)
+          description: FinOps recommends scaling the g5.xlarge GPU node group to zero during idle windows.
+
+      - alert: SentinelFinOpsBudgetWarning
+        expr: sentinel_finops_budget_utilization_ratio >= 0.80
+        for: 1m
+        labels:
+          severity: warning
+          domain: finops
+        annotations:
+          summary: Projected monthly AWS/GPU spend exceeds 80% of budget
+          description: Review FinOps optimization recommendations in /ml/ and Grafana.
+
+      - alert: SentinelLLMLatencyHigh
+        expr: histogram_quantile(0.95, sum by (le) (rate(sentinel_llm_ttft_seconds_bucket[5m]))) > 0.5
+        for: 1m
+        labels:
+          severity: warning
+          domain: llmops
+        annotations:
+          summary: LLM p95 Time-To-First-Token exceeds 500 ms
+          description: Inspect vLLM queue depth, KV-cache saturation, and GPU thermal throttling.

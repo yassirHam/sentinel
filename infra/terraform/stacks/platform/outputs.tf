@@ -37,3 +37,13 @@ output "metadata_db_secret_arn" {
   description = "Secrets Manager ARN of the RDS-managed master credentials."
   value       = module.metadata_db.master_user_secret_arn
 }
+
+output "finops_budget_name" {
+  description = "AWS FinOps monthly budget name."
+  value       = module.finops_budgets.budget_name
+}
+
+output "finops_alerts_topic_arn" {
+  description = "KMS-encrypted SNS topic ARN for FinOps budget and cost anomaly alerts."
+  value       = module.finops_budgets.sns_topic_arn
+}

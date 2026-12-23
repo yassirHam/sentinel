@@ -1,0 +1,48 @@
+# Reproducible DVC DAG for Sentinel MLOps (Jalal Grini)
+# Remote storage targets the Terraform-provisioned S3 bucket:
+#   dvc remote add -d s3remote s3://sentinel-dev-dvc-remote-<account_id>/dvc
+stages:
+  prepare:
+    cmd: python -m mlops.dvc_pipeline prepare --params params.yaml --work-dir mlops_artifacts
+    deps:
+      - mlops/dvc_pipeline.py
+    params:
+      - dataset
+    outs:
+      - mlops_artifacts/data/dataset.json
+      - mlops_artifacts/data/dataset_meta.json
+
+  train:
+    cmd: python -m mlops.dvc_pipeline train --params params.yaml --work-dir mlops_artifacts
+    deps:
+      - mlops/dvc_pipeline.py
+      - mlops_artifacts/data/dataset.json
+    params:
+      - train
+    outs:
+      - mlops_artifacts/models/model.json
+
+  evaluate:
+    cmd: python -m mlops.dvc_pipeline evaluate --params params.yaml --work-dir mlops_artifacts
+    deps:
+      - mlops/dvc_pipeline.py
+      - mlops/mlflow_registry.py
+      - mlops_artifacts/data/dataset.json
+      - mlops_artifacts/models/model.json
+    params:
+      - quality_gates
+    metrics:
+      - mlops_artifacts/models/dvc_metrics.json:
+          cache: false
+
+  drift:
+    cmd: python -m mlops.dvc_pipeline drift --params params.yaml --work-dir mlops_artifacts
+    deps:
+      - mlops/dvc_pipeline.py
+      - mlops/drift.py
+      - mlops_artifacts/data/dataset.json
+    params:
+      - drift
+    metrics:
+      - mlops_artifacts/models/drift_report.json:
+          cache: false

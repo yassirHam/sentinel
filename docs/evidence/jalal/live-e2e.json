@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "target": "http://127.0.0.1:18080",
+  "js_syntax_checked": [
+    "app/ml_console/app.js",
+    "app/ops_console/app.js"
+  ],
+  "consoles_verified": [
+    "/console/",
+    "/ops/",
+    "/ml/"
+  ],
+  "pii_redactions_verified": 3,
+  "injection_blocked_status": 400,
+  "fallback_routed_via": "fallback-awq",
+  "concurrent_requests": 30,
+  "concurrent_failures": 0,
+  "concurrent_p95_ms": 52.44,
+  "duration_ms": 508
+}
