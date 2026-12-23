@@ -1,0 +1,6 @@
+apiVersion: v2
+name: sentinel-llm
+description: Hardened vLLM GPU inference server for Sentinel LLMOps (Jalal Grini)
+type: application
+version: 0.1.0
+appVersion: "0.8.5"

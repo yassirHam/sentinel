@@ -25,8 +25,11 @@ jobs:
           actionlint
           python -m pytest -q
           helm lint deploy/helm/sentinel-service
+          helm lint deploy/helm/sentinel-llm
           helm template sentinel deploy/helm/sentinel-service | kubeconform -strict -summary -kubernetes-version 1.36.0
+          helm template sentinel-llm deploy/helm/sentinel-llm | kubeconform -strict -summary -kubernetes-version 1.36.0
           python scripts/policy_tests.py
+          python scripts/jalal_integration.py
   observability:
     runs-on: ubuntu-24.04
     timeout-minutes: 15

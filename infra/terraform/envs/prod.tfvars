@@ -45,3 +45,4 @@ db_instance_class        = "db.t4g.medium"
 db_multi_az              = true
 db_backup_retention_days = 14
 db_deletion_protection   = true
+monthly_budget_usd       = 2500

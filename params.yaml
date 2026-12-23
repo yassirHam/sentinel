@@ -1,0 +1,21 @@
+# DVC pipeline parameters for Sentinel MLOps (Jalal Grini)
+dataset:
+  seed: 42
+  n_samples: 600
+  defect_ratio: 0.20
+  noise: 0.04
+
+train:
+  epochs: 40
+  learning_rate: 0.25
+  l2_reg: 0.001
+  threshold: 0.50
+
+quality_gates:
+  min_f1: 0.85
+  max_brier: 0.25
+
+drift:
+  psi_warn: 0.10
+  psi_critical: 0.25
+  simulate_shift: 0.0

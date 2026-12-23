@@ -115,3 +115,9 @@ variable "db_deletion_protection" {
   type        = bool
   default     = true
 }
+
+variable "monthly_budget_usd" {
+  description = "Monthly FinOps AWS budget threshold in USD."
+  type        = number
+  default     = 500
+}

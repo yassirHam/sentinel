@@ -1,0 +1,7 @@
+# Ignore local virtualenvs, secrets, and transient caches when DVC scans the repo
+.venv/
+.secrets/
+.tools/
+__pycache__/
+mlruns/
+mlops_artifacts/

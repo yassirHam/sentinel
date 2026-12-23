@@ -1,0 +1,16 @@
+# Prod overlay: dedicated g5.xlarge GPU pool with PDB and Prometheus ServiceMonitor
+replicaCount: 1
+
+model:
+  name: Qwen/Qwen2.5-7B-Instruct
+  quantization: awq
+  maxModelLen: 16384
+  gpuMemoryUtilization: "0.88"
+
+pdb:
+  enabled: true
+  minAvailable: 1
+
+serviceMonitor:
+  enabled: true
+  interval: 10s

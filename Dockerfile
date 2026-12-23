@@ -49,6 +49,10 @@ RUN apt-get update \
 COPY --from=build /opt/venv /opt/venv
 WORKDIR /srv
 COPY --chown=root:root app ./app
+COPY --chown=root:root mlops ./mlops
+COPY --chown=root:root llmops ./llmops
+COPY --chown=root:root finops ./finops
+COPY --chown=root:root params.yaml ./params.yaml
 RUN mkdir -p /var/log/sentinel /var/lib/sentinel \
  && chown 10001:10001 /var/log/sentinel /var/lib/sentinel
 

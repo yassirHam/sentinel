@@ -1,0 +1,86 @@
+{
+  "uid": "sentinel-mlops-finops",
+  "title": "Sentinel — MLOps, LLMOps & FinOps (Jalal)",
+  "tags": ["sentinel", "mlops", "llmops", "gpu", "finops"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Active Production Model Version",
+      "gridPos": {"h": 4, "w": 6, "x": 0, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "sentinel_ml_active_model_version", "refId": "A"}]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Model Drift Active",
+      "gridPos": {"h": 4, "w": 6, "x": 6, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "sentinel_ml_drift_detected", "refId": "A"}]
+    },
+    {
+      "id": 3,
+      "type": "gauge",
+      "title": "vLLM KV-Cache Usage",
+      "gridPos": {"h": 4, "w": 6, "x": 12, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"min": 0, "max": 1, "unit": "percentunit"}},
+      "targets": [{"expr": "sentinel_llm_kv_cache_usage_ratio", "refId": "A"}]
+    },
+    {
+      "id": 4,
+      "type": "gauge",
+      "title": "FinOps Budget Utilization",
+      "gridPos": {"h": 4, "w": 6, "x": 18, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"min": 0, "max": 1.5, "unit": "percentunit"}},
+      "targets": [{"expr": "sentinel_finops_budget_utilization_ratio", "refId": "A"}]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Feature Drift — PSI per Feature",
+      "gridPos": {"h": 7, "w": 12, "x": 0, "y": 4},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "sentinel_ml_drift_psi", "legendFormat": "{{feature}}", "refId": "A"}]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "GPU Utilization & VRAM Pressure",
+      "gridPos": {"h": 7, "w": 12, "x": 12, "y": 4},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [
+        {"expr": "sentinel_gpu_utilization_ratio", "legendFormat": "GPU SM {{instance_type}}", "refId": "A"},
+        {"expr": "sentinel_gpu_memory_used_bytes / sentinel_gpu_memory_total_bytes", "legendFormat": "VRAM ratio", "refId": "B"}
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "vLLM TTFT p95 Latency (s) & Token Throughput",
+      "gridPos": {"h": 7, "w": 12, "x": 0, "y": 11},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [
+        {"expr": "histogram_quantile(0.95, sum by (le, model) (rate(sentinel_llm_ttft_seconds_bucket[5m])))", "legendFormat": "TTFT p95 {{model}}", "refId": "A"},
+        {"expr": "sum by (direction) (rate(sentinel_llm_tokens_total[1m]))", "legendFormat": "Tokens/s {{direction}}", "refId": "B"}
+      ]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "FinOps — Monthly Forecast & Potential Savings (USD)",
+      "gridPos": {"h": 7, "w": 12, "x": 12, "y": 11},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [
+        {"expr": "sentinel_finops_monthly_forecast_usd", "legendFormat": "Forecast ({{environment}})", "refId": "A"},
+        {"expr": "sentinel_finops_potential_savings_usd", "legendFormat": "Est. Savings ({{environment}})", "refId": "B"}
+      ]
+    }
+  ]
+}

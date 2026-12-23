@@ -1,0 +1,30 @@
+# Jalal's LLMOps / vLLM GPU serving application managed via Argo CD
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: sentinel-llm
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+  finalizers: [resources-finalizer.argocd.argoproj.io]
+spec:
+  project: sentinel
+  source:
+    repoURL: https://github.com/yassirHam/sentinel.git
+    targetRevision: main
+    path: deploy/helm/sentinel-llm
+    helm:
+      releaseName: sentinel-llm
+      valueFiles:
+        - values.yaml
+        - values-dev.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: sentinel-llm
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    syncOptions: [CreateNamespace=true, PruneLast=true]
+    managedNamespaceMetadata:
+      labels:
+        sentinel.io/env: dev
+        pod-security.kubernetes.io/enforce: restricted

@@ -22,25 +22,30 @@ Cloud-native platform that runs and supervises AI workloads (ORION) on AWS.
 | Sprint 1 | local service + Prometheus + Grafana, fault experiment | [docs/sprint1_report.md](docs/sprint1_report.md) |
 | Month 1 (Yassir, Cloud/K8s) | Terraform AWS foundations (VPC, EKS, ECR, S3, RDS, GitHub OIDC), Helm chart, local Kubernetes 1.36 | [docs/infrastructure.md](docs/infrastructure.md), [docs/kubernetes.md](docs/kubernetes.md) |
 | Month 2 (Yassir, CI/CD + DevSecOps) | GitHub Actions, GitOps with Argo CD, image hardening, SBOM, Cosign keyless, Kyverno, policy-as-code on Terraform plans | [docs/cicd-gitops.md](docs/cicd-gitops.md), [docs/security.md](docs/security.md) |
-| Months 3–4 | Standalone CI/CD, MLflow rotation, supervised ORION evaluation on Sentinel | [Run the job](integration/README.md) |
+| Months 2–4 (Amine, Backend / SentinelOps / Observability) | Prometheus + Alertmanager + Loki + Alloy + Grafana, SQLite incident ledger + Redis Streams event bus, guarded auto-recovery, DR & Kyverno/Argo CD rotations | [docs/observability.md](docs/observability.md), [docs/amine_backend_sentinelops.md](docs/amine_backend_sentinelops.md) |
+| Months 1–4 (Jalal, MLOps / LLMOps / GPU / FinOps) | MLflow registry + DVC pipeline + PSI/KS/JSD drift detection, vLLM GPU gateway + guardrails + Helm/Argo CD, AWS/token FinOps engine, Terraform `finops-budgets` module & independent event bus consumer rotations | [docs/jalal_mlops_llmops_finops.md](docs/jalal_mlops_llmops_finops.md) |
+| Months 3–4 (Integration) | Standalone CI/CD, supervised ORION evaluation on Sentinel, cross-axis chaos & DR | [Run the job](integration/README.md) |
 
 ## Layout
 
 ```
 sentinel/
-├── app/                    FastAPI service (health, readiness, metrics, fault injection)
-├── tests/                  pytest: service behaviour, promotion helper
-├── scripts/                smoke/fault tests, k8s_local.py, gitops_local.py, policy_tests.py, set_image.py
+├── app/                    FastAPI service, 3D console (/console/), SentinelOps (/ops/), AI/FinOps console (/ml/), event bus consumers
+├── mlops/                  MLflow model registry, DVC reproducible pipeline, PSI/KS/JSD drift detection (Jalal)
+├── llmops/                 OpenAI-compatible vLLM gateway, PII/injection guardrails, NVIDIA GPU telemetry (Jalal)
+├── finops/                 AWS eu-west-3 & token cost attribution, budget guardrails, optimization engine (Jalal)
+├── tests/                  pytest: service, incident backend, observability, MLOps, LLMOps, FinOps, bus consumer, config checks
+├── scripts/                smoke/fault tests, k8s_local.py, gitops_local.py, ops_integration.py, jalal_integration.py
 ├── tools/                  tools.py + tools.lock.json (pinned, SHA-256 verified toolchain)
-├── infra/terraform/        modules/, stacks/{bootstrap,platform}, envs/
+├── infra/terraform/        modules/ (incl. finops-budgets rotation), stacks/{bootstrap,platform}, envs/
 ├── infra/policies/         Kyverno JSON guardrails on Terraform plans (+ tests)
-├── deploy/helm/            sentinel-service chart (values-dev / values-prod / schema)
+├── deploy/helm/            sentinel-service, sentinel-ops, and sentinel-llm (vLLM GPU) charts
 ├── deploy/policies/        Kyverno admission policies + offline/online/chart test suites
-├── deploy/argocd/          AppProjects, app-of-apps, Applications
+├── deploy/argocd/          AppProjects, app-of-apps, Applications (dev, prod, ops, llm)
 ├── deploy/platform/        Kyverno and Argo CD Helm values
 ├── deploy/kind/            local cluster definition, Gitea fixture
-├── prometheus/, grafana/   Sprint-1 local observability stack
-└── Dockerfile, docker-compose.yml, requirements*.{in,txt}
+├── prometheus/, grafana/, loki/, alloy/, alertmanager/   Full observability & alerting stack
+└── Dockerfile, docker-compose.yml, compose.ops.yml, compose.mlops.yml, dvc.yaml, params.yaml
 ```
 
 CI lives at the repository root: `.github/workflows/sentinel-ci.yml`,

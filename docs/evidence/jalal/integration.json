@@ -1,0 +1,60 @@
+{
+  "timestamp": 1798055446.6904922,
+  "axis": "Jalal Grini \u2014 MLOps, LLMOps/vLLM/GPU, FinOps",
+  "dvc_mlflow": {
+    "dataset_hash": "010952e1875afe9d",
+    "deterministic_match": true,
+    "metrics": {
+      "accuracy": 0.9667,
+      "precision": 0.875,
+      "recall": 1.0,
+      "f1": 0.9333,
+      "brier_score": 0.0329
+    },
+    "promoted": true
+  },
+  "drift_and_rollback": {
+    "baseline_psi": 0.0,
+    "chaos_psi": 8.447432,
+    "chaos_jsd": 0.12603,
+    "f1_drop": 0.14,
+    "consumer_action": "mlflow_model_rollback",
+    "rollback_detail": {
+      "model_name": "orion-defect-detector",
+      "rolled_back_from": 2,
+      "restored_version": 1,
+      "reason": "event:chaos-drift-001"
+    },
+    "duplicate_suppressed": true
+  },
+  "llmops_gpu": {
+    "requested_model": "Qwen/Qwen2.5-7B-Instruct",
+    "routed_model": "Qwen/Qwen2.5-1.5B-Instruct-AWQ",
+    "routed_via": "fallback-awq",
+    "ttft_ms": 49.06,
+    "tokens_per_second": 76.1,
+    "pii_redactions": 1,
+    "prompt_injection_blocked": true
+  },
+  "finops": {
+    "before_monthly_usd": 1122.3,
+    "after_scale_to_zero_monthly_usd": 295.94,
+    "monthly_savings_realized_usd": 826.36,
+    "recommendations_before": [
+      "finops-gpu-scale-to-zero",
+      "finops-gpu-spot-instances",
+      "finops-budget-exceeded"
+    ]
+  },
+  "prometheus_metrics_verified": [
+    "sentinel_ml_drift_psi",
+    "sentinel_ml_active_model_version",
+    "sentinel_llm_requests_total",
+    "sentinel_llm_kv_cache_usage_ratio",
+    "sentinel_gpu_utilization_ratio",
+    "sentinel_finops_monthly_forecast_usd",
+    "sentinel_mlops_consumer_events_total"
+  ],
+  "duration_seconds": 0.499,
+  "status": "PASS"
+}

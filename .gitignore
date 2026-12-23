@@ -25,6 +25,7 @@ grafana_data/
 *.tfstate*
 *.tfplan
 mlruns/
+mlops_artifacts/
 deploy/policies/tests/chart/rendered-*.yaml
 *.tfvars.local
 infra/terraform/stacks/bootstrap/backend.tf

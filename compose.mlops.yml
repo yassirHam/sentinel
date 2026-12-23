@@ -1,0 +1,14 @@
+# Opt-in MLOps, LLMOps, FinOps & Event Bus Consumer overlay (Jalal Grini)
+# Start full integrated platform (Yassir + Amine + Jalal):
+#   python scripts/setup_ops.py
+#   docker compose -f docker-compose.yml -f compose.ops.yml -f compose.mlops.yml up -d --build
+services:
+  service:
+    environment:
+      SENTINEL_ENV: dev
+      FINOPS_MONTHLY_BUDGET_USD: "500"
+      ENABLE_MLOPS_CONSUMER: "true"
+      MLOPS_AUTO_REMEDIATE: "true"
+      MLFLOW_REGISTRY_DB: /var/lib/sentinel/ml_registry.sqlite3
+      # Point to a live GPU vLLM container if running with NVIDIA Container Toolkit:
+      # VLLM_BASE_URL: http://vllm:8000/v1

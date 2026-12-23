@@ -20,6 +20,8 @@ spec:
     - server: https://kubernetes.default.svc
       namespace: sentinel-ops
     - server: https://kubernetes.default.svc
+      namespace: sentinel-llm
+    - server: https://kubernetes.default.svc
       namespace: sentinel-dev
     - server: https://kubernetes.default.svc
       namespace: sentinel-prod
