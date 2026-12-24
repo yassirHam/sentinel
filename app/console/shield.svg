@@ -1,11 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" fill="none">
   <defs>
-    <linearGradient id="edge" x2="0.72" y2="1">
-      <stop stop-color="#9eb1ff"/>
-      <stop offset=".42" stop-color="#fff"/>
+    <linearGradient id="sloped-edge" x1="4" y1="4" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#c2f3ff"/>
+      <stop offset=".48" stop-color="#9eb1ff"/>
       <stop offset="1" stop-color="#6d89ff"/>
     </linearGradient>
+    <linearGradient id="sloped-fill" x1="8" y1="6" x2="36" y2="38" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1e2f63"/>
+      <stop offset="1" stop-color="#0f172e"/>
+    </linearGradient>
   </defs>
-  <path d="M20 3 34 8Q36 8.8 35 17C34 26 29 31 20 37 11 31 6 26 5 17Q4 8.8 6 8Z" stroke="url(#edge)" stroke-width="3.6" stroke-linejoin="round" fill="#182449"/>
-  <path d="M4 19H12L15 16 18 23 21 11 25 25 28 19H36" stroke="#c2f3ff" stroke-width="2.8" stroke-linejoin="round"/>
+  <g transform="skewX(-10) translate(4,0)">
+    <path d="M20 4 34 9.5C35.2 10 35.8 11 35.5 13.5L33.5 23.5C32 30.5 27.2 35.2 20 39.5 12.8 35.2 8 30.5 6.5 23.5L4.5 13.5C4.2 11 4.8 10 6 9.5Z"
+          fill="url(#sloped-fill)" stroke="url(#sloped-edge)" stroke-width="2.8" stroke-linejoin="round"/>
+    <path d="M12.5 24.5 18.5 14.5 22.5 21 27.5 13.5"
+          stroke="#c2f3ff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M10.5 29.5H29.5" stroke="#6d89ff" stroke-width="2" stroke-linecap="round" opacity=".75"/>
+  </g>
 </svg>

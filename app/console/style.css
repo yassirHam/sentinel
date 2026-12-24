@@ -378,7 +378,15 @@ article:has(.plot:empty) h3 {font-size:min(4.4vw,7vh)}
   .steps {gap:1.2vw}
   .steps b {display:none}
 }
-.brand img {width:36px;height:36px}
+.brand img {
+  width: 38px;
+  height: 38px;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.4s ease;
+}
+.brand:hover img {
+  transform: skewX(-6deg) scale(1.06);
+  filter: drop-shadow(0 0 10px rgba(158, 177, 255, 0.55));
+}
 
 
 /* ===== SENTINEL Cloud Operations Control Center Extensions (P0–P2) ===== */
