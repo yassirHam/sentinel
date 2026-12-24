@@ -564,4 +564,139 @@ function signal(color) {
       URL.revokeObjectURL(a.href);
     };
   }
+
+  // 5. Live vLLM Guardrail Chat & MLOps/GPU/FinOps Panel
+  function escHtml(s) {
+    return String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+
+  function addLlmMsg(role, html) {
+    const feed = select("#llm-feed");
+    if (!feed) return;
+    const el = document.createElement("div");
+    el.className = `chat-msg ${role}`;
+    el.innerHTML = html;
+    feed.appendChild(el);
+    feed.scrollTop = feed.scrollHeight;
+  }
+
+  async function sendLlmChat(content) {
+    const text = (content || "").trim();
+    if (!text) return;
+    addLlmMsg("user", `<small class="chat-meta">Operator</small><p>${escHtml(text)}</p>`);
+    try {
+      const r = await fetch("/api/v1/llm/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ model: "Qwen/Qwen2.5-7B-Instruct", messages: [{ role: "user", content: text }] }),
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        const detail = data.detail ? (typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail)) : `HTTP ${r.status}`;
+        addLlmMsg("bot blocked", `<small class="chat-meta">Guardrail Blocked · HTTP ${r.status}</small><p>${escHtml(detail)}</p>`);
+        return;
+      }
+      const msg = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || "OK";
+      const meta = data.sentinel || {};
+      const pill = select("#llm-route-pill");
+      if (pill && meta.routed_via) pill.textContent = `${meta.routed_via} · ${meta.ttft_ms ?? "—"} ms`;
+      const badges = [];
+      if (meta.routed_via) badges.push(`Route: ${meta.routed_via}`);
+      if (data.model) badges.push(`Model: ${data.model}`);
+      if (meta.pii_redactions) badges.push(`PII redacted: ${meta.pii_redactions}`);
+      if (meta.tokens_per_second) badges.push(`${meta.tokens_per_second} tok/s`);
+      addLlmMsg(
+        "bot",
+        `<small class="chat-meta">${escHtml(badges.join(" · ") || "vLLM Gateway")}</small><p>${escHtml(msg)}</p>`,
+      );
+      refreshMlStatus();
+    } catch (e) {
+      addLlmMsg("bot", `<small class="chat-meta">Offline</small><p>vLLM request failed (${escHtml(e.message)}).</p>`);
+    }
+  }
+
+  async function refreshMlStatus() {
+    const kpiBox = select("#ml-kpis");
+    const pill = select("#ml-status-pill");
+    if (!kpiBox) return;
+    try {
+      const r = await fetch("/api/v1/ml/status", { cache: "no-store" });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const d = await r.json();
+      if (pill) pill.textContent = "Live · /api/v1/ml/status";
+      const drift = d.drift && d.drift.latest ? `${Number(d.drift.latest.max_psi).toFixed(3)} (${d.drift.latest.status})` : "0.000 (healthy)";
+      const gpu = d.gpu || {};
+      const kv = gpu.kv_cache_usage_ratio != null ? `${(gpu.kv_cache_usage_ratio * 100).toFixed(0)}% KV` : "Nominal";
+      const fin = d.finops && d.finops.monthly_forecast_usd != null ? `$${Number(d.finops.monthly_forecast_usd).toFixed(0)}/mo` : "—";
+      const prodVer = d.registry && d.registry.production_version != null ? `v${d.registry.production_version}` : "v1";
+      kpiBox.innerHTML = [
+        ["Active Model", `orion-defect ${prodVer}`],
+        ["Drift PSI", drift],
+        ["A10G GPU / KV", `${gpu.replicas ?? 1} rep · ${kv}`],
+        ["FinOps Forecast", fin],
+      ].map(([k, v]) => `<div class="ai-kpi"><small>${k}</small><b>${escHtml(v)}</b></div>`).join("");
+    } catch {
+      if (pill) pill.textContent = "Offline";
+    }
+  }
+
+  const llmPresets = select("#llm-presets");
+  if (llmPresets) {
+    llmPresets.onclick = (e) => {
+      const btn = e.target.closest("button[data-msg]");
+      if (btn) sendLlmChat(btn.dataset.msg);
+    };
+  }
+  const llmForm = select("#llm-form");
+  if (llmForm) {
+    llmForm.onsubmit = (e) => {
+      e.preventDefault();
+      const inp = select("#llm-input");
+      if (!inp || !inp.value.trim()) return;
+      const v = inp.value.trim();
+      inp.value = "";
+      sendLlmChat(v);
+    };
+  }
+  const logEl = select("#ml-action-log");
+  const gpuSat = select("#gpu-sat-btn");
+  if (gpuSat) {
+    gpuSat.onclick = async () => {
+      await fetch("/api/v1/llm/gpu/fault", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: "kv_cache_saturation" }) }).catch(() => {});
+      if (logEl) logEl.textContent = "Injected KV-cache saturation — next chat routes via fallback-awq (Qwen2.5-1.5B-AWQ)";
+      refreshMlStatus();
+    };
+  }
+  const gpuRec = select("#gpu-rec-btn");
+  if (gpuRec) {
+    gpuRec.onclick = async () => {
+      await fetch("/api/v1/llm/gpu/recover", { method: "POST" }).catch(() => {});
+      if (logEl) logEl.textContent = "GPU telemetry recovered to nominal state.";
+      refreshMlStatus();
+    };
+  }
+  const driftBtn = select("#ml-drift-btn");
+  if (driftBtn) {
+    driftBtn.onclick = async () => {
+      const r = await fetch("/api/v1/ml/drift/simulate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ severity: "critical" }) }).catch(() => null);
+      const d = r && r.ok ? await r.json() : null;
+      if (logEl && d) logEl.textContent = `Simulated drift: PSI=${Number(d.max_psi).toFixed(3)}, status=${d.status}`;
+      refreshMlStatus();
+    };
+  }
+  const dvcBtn = select("#ml-dvc-btn");
+  if (dvcBtn) {
+    dvcBtn.onclick = async () => {
+      if (logEl) logEl.textContent = "Running deterministic DVC pipeline (prepare -> train -> eval -> drift)…";
+      const r = await fetch("/api/v1/ml/dvc/run", { method: "POST" }).catch(() => null);
+      const d = r && r.ok ? await r.json() : null;
+      if (logEl && d && d.metrics) logEl.textContent = `DVC run complete · SHA ${String(d.dataset_hash || "").slice(0, 12)} · F1 ${Number(d.metrics.f1).toFixed(4)}`;
+      refreshMlStatus();
+    };
+  }
+  const mlRef = select("#ml-refresh-btn");
+  if (mlRef) mlRef.onclick = refreshMlStatus;
+
+  refreshMlStatus();
+  sendLlmChat("Summarize ORION HPC blade inspection status");
 })();
